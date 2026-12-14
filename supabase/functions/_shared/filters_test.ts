@@ -67,6 +67,14 @@ Deno.test('Georgia and Tbilisi are eligible', () => {
   assertEquals(classifyLocation(job({ location: 'Tbilisi, Georgia' })), 'eligible');
 });
 
+Deno.test('management roles are title_excluded by default', () => {
+  assertEquals(ev({ title: 'Manager, Product Design' }).rejectReason, 'title_excluded');
+  assertEquals(ev({ title: 'Director of Product Design' }).rejectReason, 'title_excluded');
+  assertEquals(ev({ title: 'Head of Product Design' }).rejectReason, 'title_excluded');
+  assertEquals(ev({ title: 'VP, Product Design' }).rejectReason, 'title_excluded');
+  assertEquals(ev({ title: 'Staff Product Designer' }).status, 'passed');
+});
+
 Deno.test('a matching title with an excluded word is title_excluded', () => {
   assertEquals(ev({ title: 'Junior Product Designer' }).rejectReason, 'title_excluded');
   assertEquals(ev({ title: 'Product Designer, Brand' }).rejectReason, 'title_excluded');
