@@ -1,0 +1,96 @@
+import { assert, assertEquals } from 'jsr:@std/assert@1';
+import { formatDigest, formatJob, type JobForMessage, relativeTime } from './telegram.ts';
+import { dueDigestSlot, isQuiet, localHM } from './schedule.ts';
+import { DEFAULT_SETTINGS } from './default_settings.ts';
+
+const NOW = new Date('2026-12-15T12:00:00Z');
+
+const job = (o: Partial<JobForMessage> = {}): JobForMessage => ({
+  id: 42,
+  title: 'Senior Product Designer',
+  company: 'Acme',
+  location: 'Worldwide',
+  published_at: '2026-12-15T10:00:00Z',
+  sources: [{ source: 'greenhouse', listing_url: 'https://boards.greenhouse.io/acme/jobs/1' }],
+  ...o,
+});
+
+Deno.test('formatJob escapes HTML in company and title', () => {
+  const m = formatJob(job({ company: 'AT&T <Labs>', title: 'Designer <b>x</b>' }), NOW);
+  assert(m.text.includes('AT&amp;T &lt;Labs&gt;'));
+  assert(!m.text.includes('<Labs>'));
+  assert(m.text.includes('Designer &lt;b&gt;x&lt;/b&gt;'));
+});
+
+Deno.test('formatJob lists every source and links to the first', () => {
+  const m = formatJob(
+    job({
+      sources: [
+        { source: 'greenhouse', listing_url: 'https://boards.greenhouse.io/acme/jobs/1' },
+        { source: 'himalayas', listing_url: 'https://himalayas.app/x' },
+      ],
+    }),
+    NOW,
+  );
+  assert(m.text.includes('Greenhouse, Himalayas · published 2h ago'));
+  assert(m.text.includes('<a href="https://boards.greenhouse.io/acme/jobs/1">'));
+});
+
+Deno.test('formatJob exact layout and buttons', () => {
+  const m = formatJob(job(), NOW);
+  assertEquals(
+    m.text,
+    '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
+      'Acme · Worldwide\n' +
+      'Greenhouse · published 2h ago',
+  );
+  assertEquals(m.reply_markup, {
+    inline_keyboard: [[{ text: 'Save', callback_data: 'save:42' }, { text: 'Hide', callback_data: 'hide:42' }]],
+  });
+});
+
+Deno.test('formatJob without location', () => {
+  assert(formatJob(job({ location: '' }), NOW).text.includes('Acme · Location not specified'));
+});
+
+Deno.test('relativeTime', () => {
+  assertEquals(relativeTime('2026-12-15T11:59:40Z', NOW), 'just now');
+  assertEquals(relativeTime('2026-12-15T11:35:00Z', NOW), '25m ago');
+  assertEquals(relativeTime('2026-12-15T10:00:00Z', NOW), '2h ago');
+  assertEquals(relativeTime('2026-12-12T12:00:00Z', NOW), '3d ago');
+});
+
+Deno.test('formatDigest caps at 15 lines', () => {
+  const jobs = Array.from({ length: 17 }, (_, i) => job({ id: i, title: `Designer ${i}` }));
+  const text = formatDigest(jobs, NOW, 17);
+  assert(text.startsWith('<b>17 new jobs</b>'));
+  assertEquals(text.split('\n').filter((l) => l.startsWith('• ')).length, 15);
+  assert(text.endsWith('and 2 more'));
+});
+
+Deno.test('formatDigest single job wording', () => {
+  assert(formatDigest([job()], NOW, 1).startsWith('<b>1 new job</b>'));
+});
+
+Deno.test('localHM in Tbilisi', () => {
+  assertEquals(localHM(new Date('2026-12-15T19:30:00Z'), 'Asia/Tbilisi'), '23:30');
+});
+
+Deno.test('quiet hours wrap midnight', () => {
+  assertEquals(isQuiet(new Date('2026-12-15T19:30:00Z'), DEFAULT_SETTINGS), true); // 23:30
+  assertEquals(isQuiet(new Date('2026-12-15T05:30:00Z'), DEFAULT_SETTINGS), false); // 09:30
+  assertEquals(isQuiet(new Date('2026-12-15T04:59:00Z'), DEFAULT_SETTINGS), true); // 08:59
+  assertEquals(isQuiet(new Date('2026-12-15T18:59:00Z'), DEFAULT_SETTINGS), false); // 22:59
+});
+
+Deno.test('digest slot is due within 30 minutes after a digest time', () => {
+  assertEquals(dueDigestSlot(new Date('2026-12-15T06:10:00Z'), DEFAULT_SETTINGS), '2026-12-15T10:00');
+  assertEquals(dueDigestSlot(new Date('2026-12-15T06:45:00Z'), DEFAULT_SETTINGS), null);
+  assertEquals(dueDigestSlot(new Date('2026-12-15T14:00:00Z'), DEFAULT_SETTINGS), '2026-12-15T18:00');
+  assertEquals(dueDigestSlot(new Date('2026-12-15T05:59:00Z'), DEFAULT_SETTINGS), null);
+});
+
+Deno.test('digest slot uses the local date', () => {
+  const s = { ...DEFAULT_SETTINGS, digestTimes: ['00:10'] };
+  assertEquals(dueDigestSlot(new Date('2026-12-15T20:15:00Z'), s), '2026-12-16T00:10');
+});
