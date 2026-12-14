@@ -1,0 +1,205 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6143552004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5199969004,
+   "location": {
+    "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6143552004,
+   "updated_at": "2026-10-28T14:13:33-04:00",
+   "requisition_id": "JR00708",
+   "title": "Senior Product Designer - Cards & Credit",
+   "company_name": "Mercury",
+   "first_published": "2026-08-13T21:16:04-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6283895004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5248367004,
+   "location": {
+    "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6283895004,
+   "updated_at": "2026-12-08T14:20:59-05:00",
+   "requisition_id": "JR00925",
+   "title": "Senior Product Designer - Invoicing",
+   "company_name": "Mercury",
+   "first_published": "2026-12-08T14:20:59-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6273729004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5245489004,
+   "location": {
+    "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6273729004,
+   "updated_at": "2026-12-11T11:21:52-05:00",
+   "requisition_id": "JR00908",
+   "title": "Senior Product Designer - Personal Banking",
+   "company_name": "Mercury",
+   "first_published": "2026-12-11T11:21:52-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6235209004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5232521004,
+   "location": {
+    "name": "New York, NY or San Francisco, CA"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6235209004,
+   "updated_at": "2026-11-05T17:45:05-05:00",
+   "requisition_id": "JR100924",
+   "title": "Account Executive - Startups",
+   "company_name": "Mercury",
+   "first_published": "2026-10-28T11:21:14-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6236836004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5233083004,
+   "location": {
+    "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6236836004,
+   "updated_at": "2026-12-14T18:20:49-05:00",
+   "requisition_id": "JR00848",
+   "title": "Art Director - Stories",
+   "company_name": "Mercury",
+   "first_published": "2026-12-03T14:06:09-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6250477004",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 5237207004,
+   "location": {
+    "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+   },
+   "metadata": [
+    {
+     "id": 12493794004,
+     "name": "Hide on Mercury jobs page?",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 6250477004,
+   "updated_at": "2026-12-01T11:43:06-05:00",
+   "requisition_id": "JR00864",
+   "title": "Corporate Development Lead",
+   "company_name": "Mercury",
+   "first_published": "2026-11-05T11:46:53-05:00",
+   "language": "en",
+   "application_deadline": null
+  }
+ ],
+ "meta": {
+  "total": 64
+ }
+}

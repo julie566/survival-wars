@@ -1,0 +1,187 @@
+{
+ "apiVersion": "2.4.1",
+ "documentationUrl": "https://jobi.cy/apidocs",
+ "unifiedEndpoint": "https://jobicy.com/api/jobs",
+ "friendlyNotice": "Thanks for using Jobicy API! Please ensure Jobicy is clearly credited with a direct link to the source, and all application buttons redirect to the original job URL provided in this feed. That’s all! You might be building something amazing, we wish you the best of luck!",
+ "jobCount": 48,
+ "lastUpdate": "2026-12-14T12:12:10+00:00",
+ "nextCursor": null,
+ "hasMore": false,
+ "appliedFilters": {
+  "count": 50,
+  "industry": "design-multimedia"
+ },
+ "jobs": [
+  {
+   "id": 169049,
+   "url": "https://jobicy.com/jobs/169049-magazine-designer",
+   "jobSlug": "169049-magazine-designer",
+   "jobTitle": "Magazine Designer",
+   "companySlug": "newsweek",
+   "companyName": "Newsweek",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2026/12/aa3bfc864b04-221.webp",
+   "jobIndustry": [
+    "Creative & Design"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "Argentina",
+   "jobLevel": "Director",
+   "jobExcerpt": "Newsweek is the global media organization that has earned audience time and trust for more than 90 years. Newsweek reaches 100 million people each month with thought-provoking news, opinion, images, graphics, and video delivered across a dozen print and digital platforms. Headquartered in New York City, Newsweek also publishes international editions in EMEA and Asia.&hellip;",
+   "jobDescription": "<p><a href=\"https://jobicy.com/company/newsweek\" target=\"_blank\" rel=\"noopener\">Newsweek</a> is the global media organization that has earned audience time and trust for more than 90 years. Newsweek reaches 100 million people each month with thought-provoking news, opinion, images, graphics, and video delivered across a dozen print and digital platforms. Headquartered in New York City, Newsweek also publishes international editions in EMEA and Asia. </p>\n\n<p>Newsweek is looking for a Magazine Designer/Art Editor with a passion for strong editorial layout, publication design, and visual storytelling—plus experience overseeing weekly production and collaborating across editorial channels. This role is central to the visual output of Newsweek’s flagship magazine and will play a key role in managing the production cycle from layout to press.  </p>\n<p><strong>Responsibilities:   </strong></p>\n<ul>\n<li> Design weekly long-form feature stories and editorial layouts for Newsweek’s print magazine, ensuring top-tier visual quality, and composition.</li>\n<li>Oversee the smooth flow of each issue through the production cycle, coordinating with editors, art director, and photo teams to meet tight weekly deadlines.</li>\n<li>Work closely with the editors and art director to ensure each issue is visually cohesive and on-brand across platforms.</li>\n<li>Prepare files for print production, ensuring all layouts meet technical and editorial standards.</li>\n<li>Support content adaptation across d",
+   "pubDate": "2026-12-14T12:12:10+00:00",
+   "expiryDate": "2027-01-13T23:59:59+00:00"
+  },
+  {
+   "id": 162056,
+   "url": "https://jobicy.com/jobs/162056-product-designer-3",
+   "jobSlug": "162056-product-designer-3",
+   "jobTitle": "Product Designer",
+   "companySlug": "gather-ai",
+   "companyName": "Gather AI",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2026/11/f25f8eced21e-221.webp",
+   "jobIndustry": [
+    "Web, UI & UX Design"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "USA",
+   "jobLevel": "Director",
+   "jobExcerpt": "About Us Gather AI is the Physical AI platform for logistics. We give the companies that run the world’s warehouses ground truth on every product and every movement, dock to dock.Our platform reads the warehouse floor through autonomous drones and cameras mounted on material handling equipment, then turns what it sees into intelligence and action.&hellip;",
+   "jobDescription": "<p><strong>About Us</strong><br> <a href=\"https://jobicy.com/company/gather-ai\" rel=\"noopener\" target=\"_blank\">Gather AI</a> is the Physical AI platform for logistics. We give the companies that run the world’s warehouses ground truth on every product and every movement, dock to dock.<br>Our platform reads the warehouse floor through autonomous drones and cameras mounted on material handling equipment, then turns what it sees into intelligence and action. Facilities run safer and more accurately, with fewer ladders and fewer manual counts. If you want to do the defining design work for a new category in a vital industry, we’d like to meet you.<br><strong>About the Team</strong><br> Product at Gather AI sits at an unusual intersection: we build software for people who work on warehouse floors, not at desks. Our users are associates checking inventory on a tablet from the seat of a forklift, shift teams running drone workflows, field technicians troubleshooting on site, and facility leaders reading AI-generated insights in Sage.<br>Design here is about more than pixels, though craft matters a lot. It starts with understanding how people work under pressure, and it ends with software that gets out of their way and looks as advanced as the technology behind it.<br><strong>About the Role</strong><br> Most design roles ask you to improve something that already exists. This one asks you to define what good looks like for a new category of product.<br>You’ll be Gather AI’s first and ",
+   "pubDate": "2026-12-14T03:23:08+00:00",
+   "expiryDate": "2027-01-14T23:59:59+00:00"
+  },
+  {
+   "id": 155227,
+   "url": "https://jobicy.com/jobs/155227-content-designer-latam",
+   "jobSlug": "155227-content-designer-latam",
+   "jobTitle": "Content Designer | LATAM",
+   "companySlug": "10up",
+   "companyName": "Fueled",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2022/05/fe49a96d-221.jpg",
+   "jobIndustry": [
+    "Web, UI & UX Design"
+   ],
+   "jobType": [
+    "Contract"
+   ],
+   "jobTypeSlugs": [
+    "contract"
+   ],
+   "jobLevelSlugs": [
+    "senior"
+   ],
+   "jobGeo": "LATAM",
+   "jobLevel": "Senior",
+   "jobExcerpt": "Location: Remote – Central or South America (Open to applicants anywhere in Central or South America) Fueled is a leading digital strategy, design, and engineering agency. We are a 300+ person team that has designed and built hundreds of digital products and experiences for brands like Google, Apple, The New York Times, ESPN, Victoria’s Secret,&hellip;",
+   "jobDescription": "<p><strong>Location</strong>: Remote – Central or South America (Open to applicants anywhere in Central or South America)</p>\n<p>Fueled is a leading digital strategy, design, and engineering agency. We are a 300+ person team that has designed and built hundreds of digital products and experiences for brands like Google, Apple, The New York Times, ESPN, Victoria’s Secret, MGM Resorts, Albertsons, and CLEAR.</p>\n<p>As a <strong>Senior Content Designer</strong> at Fueled, you’ll bring clarity to complex product experiences through thoughtful, strategic content design. You’ll partner closely with design, product, and engineering teams to shape content systems that scale by moving beyond copy to define structure, meaning, and user understanding across digital products.</p>\n<p>Intentionally remote, our team thrives in a culture that values flexibility, creativity, and cutting-edge technology. Together, we’re shaping the future of digital experiences.</p>\n<p><strong>What you will do:</strong></p>\n<ul>\n<li>Lead content design across client engagements, shaping clear, user-centered experiences through content strategy, UX writing, and information architecture.</li>\n<li>Translate ambiguous product and business goals into structured content models, messaging frameworks, and scalable content systems.</li>\n<li>Write and adapt content to meet client needs, balancing brand voice, user experience, and business objectives.</li>\n<li>Collaborate with product designers, engineers, and stakeholde",
+   "pubDate": "2026-12-14T03:20:17+00:00",
+   "expiryDate": "2027-01-14T23:59:59+00:00"
+  },
+  {
+   "id": 161793,
+   "url": "https://jobicy.com/jobs/161793-junior-media-specialist-2",
+   "jobSlug": "161793-junior-media-specialist-2",
+   "jobTitle": "Junior Media Specialist",
+   "companySlug": "luxury-presence",
+   "companyName": "Luxury Presence",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2022/05/f2b241fb769140fff2f70e8efaf5c0ff.jpg",
+   "jobIndustry": [
+    "Creative & Design"
+   ],
+   "jobType": [
+    "Contract"
+   ],
+   "jobTypeSlugs": [
+    "contract"
+   ],
+   "jobLevelSlugs": [
+    "entry-level",
+    "junior"
+   ],
+   "jobGeo": "Philippines",
+   "jobLevel": "Entry-Level, Junior",
+   "jobExcerpt": "Luxury Presence is building the AI growth platform for real estate. Backed by Bessemer Venture Partners and other top investors, we're a Series C company that has hit $100M in annual recurring revenue. More than 90,000 real estate professionals, including over 30% of the WSJ Real Trends top 100 agents in the United States, use&hellip;",
+   "jobDescription": "<p><strong><a href=\"https://jobicy.com/company/luxury-presence\" rel=\"noopener\" target=\"_blank\">Luxury Presence</a> </strong>is building the AI growth platform for real estate. Backed by Bessemer Venture Partners and other top investors, we're a Series C company that has hit $100M in annual recurring revenue. More than 90,000 real estate professionals, including over 30% of the WSJ Real Trends top 100 agents in the United States, use us to run and grow their business.</p>\n\n<p><strong>ABOUT THE ROLE</strong></p>\n<p>The Junior Media Specialist (JMS) owns the visual assets required for a client website—from market and brand research to cohesive imagery and production-ready logos. The JMS ensures assets are accurate, compliant, organized, and ready for the Website Builder and Data Specialist to use without additional handoffs.</p>\n<p><strong>WHAT YOU’LL BE RESPONSIBLE FOR</strong></p>\n<p>Website Image Curation</p>\n<ul>\n<li>\n<p>Research client and brokerage websites and social media profiles to identify relevant imagery and curate stock image folders aligned with LP best practices and design standards.</p>\n</li>\n<li>\n<p>Maintain the internal image library, adding or updating labels as needed to ensure assets are properly organized and easy to find.</p>\n</li>\n</ul>\n<p>Logo Creation</p>\n<ul>\n<li>\n<p>Source the correct client and brokerage logos from the internal library.</p>\n</li>\n<li>\n<p>Use the Logo Tool to efficiently create branded logo packages for website implementation includi",
+   "pubDate": "2026-12-14T03:21:46+00:00",
+   "expiryDate": "2027-01-14T23:59:59+00:00",
+   "salaryMin": 400,
+   "salaryMax": 400,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "monthly"
+  },
+  {
+   "id": 155198,
+   "url": "https://jobicy.com/jobs/155198-video-editor",
+   "jobSlug": "155198-video-editor",
+   "jobTitle": "Video Editor",
+   "companySlug": "kalshi",
+   "companyName": "Kalshi",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/00635b6c-221.png",
+   "jobIndustry": [
+    "Creative & Design"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [],
+   "jobGeo": "USA",
+   "jobLevel": "Any",
+   "jobExcerpt": "Kalshi is defining a new category Kalshi has defined a new category: prediction markets. Kalshi allows people to trade on the outcome of any events and turn any question about the future into a financial asset. Kalshi fought for years and legalized prediction markets in the US for the first time in history. Kalshi is&hellip;",
+   "jobDescription": "<h3>Kalshi is defining a new category</h3>\n<p>Kalshi has defined a new category: prediction markets. Kalshi allows people to trade on the outcome of any events and turn any question about the future into a financial asset. Kalshi fought for years and legalized prediction markets in the US for the first time in history. Kalshi is currently the fastest growing financial market in America, and has thousands of markets across politics, economics, financials, weather, tech, AI, culture and more.</p>\n<p>We believe prediction markets have the potential to be the largest financial market because they turn anything into a financial position. </p>\n<ul>\n<li>Our vision: well… build the largest financial market on the planet. </li>\n<li>Our mission: bring more truth to the world through the power of markets. </li>\n</ul>\n<p>Building a new category is hard… like really hard. But it’s <a href=\"https://x.com/Kalshi/status/1853456453886980215\" rel=\"nofollow ugc noopener\" target=\"_blank\">beautiful and deeply fulfilling</a>. Our culture is simple: we hire really talented people, work really hard, and enjoy the climb. We are looking for ambitious and exceptional people to join our (relatively small) team to help us build the next generation of financial markets.</p>\n<h3><strong>Role Roadmap</strong></h3>\n<p>We are looking for a <strong>Video Editor</strong> who is passionate about creating viral social media content, including TikTok and other user-generated content. We have a massive nationwide c",
+   "pubDate": "2026-12-14T03:20:07+00:00",
+   "expiryDate": "2027-01-14T23:59:59+00:00",
+   "salaryMin": 70000,
+   "salaryMax": 150000,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "yearly"
+  },
+  {
+   "id": 155155,
+   "url": "https://jobicy.com/jobs/155155-senior-2d-animator",
+   "jobSlug": "155155-senior-2d-animator",
+   "jobTitle": "Senior 2D Animator",
+   "companySlug": "playson",
+   "companyName": "Playson",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/6f266d9c-221-1.png",
+   "jobIndustry": [
+    "Creative & Design"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "senior"
+   ],
+   "jobGeo": "Europe",
+   "jobLevel": "Senior",
+   "jobExcerpt": "About the Role The 2D Animator role at Playson is all about exciting projects and new game mechanics. We're constantly exploring new technologies and optimising our processes. Your ideas will thrive in a dynamic environment where top industry games are created. Enjoy access to the latest tools, plugins, and training! Key Responsibilities Create high-quality animations&hellip;",
+   "jobDescription": "<p><strong>About the Role</strong></p>\n<p>The 2D Animator role at Playson is all about exciting projects and new game mechanics. We're constantly exploring new technologies and optimising our processes. Your ideas will thrive in a dynamic environment where top industry games are created. Enjoy access to the latest tools, plugins, and training!</p>\n<p><strong>Key Responsibilities</strong></p>\n<ul>\n<li>\n<p>Create high-quality animations that meet game standards</p>\n</li>\n<li>\n<p>Pitch ideas for the visual style of features and games</p>\n</li>\n<li>\n<p>Collaborate with illustrators and product owners to animate characters, environments, and effects</p>\n</li>\n<li>\n<p>Export and optimise animations for game use</p>\n</li>\n<li>\n<p>Work with programmers to ensure top-quality animations within technical constraints</p>\n</li>\n<li>\n<p>Brainstorm new game ideas with the team</p>\n</li>\n</ul>\n<p><strong>Requirements</strong></p>\n<ul>\n<li>\n<p>3+ years of professional animation experience in Casino Games or similar fields</p>\n</li>\n<li>\n<p>Solid experience with Esoteric Spine, Adobe After Effects + plugins, and Adobe Photoshop</p>\n</li>\n<li>\n<p>Strong animation and VFX skills</p>\n</li>\n<li>\n<p>Ability to animate characters, environments, and effects in various styles</p>\n</li>\n<li>\n<p>Understanding of the gambling and slots-gaming industry</p>\n</li>\n<li>\n<p>Familiarity with any 3D animation software <strong>would be a plus</strong></p>\n</li>\n</ul>\n<p><strong>What we Offer</strong></p>\n<ul>\n<l",
+   "pubDate": "2026-12-13T03:29:25+00:00",
+   "expiryDate": "2027-01-13T23:59:59+00:00"
+  }
+ ],
+ "statusCode": 200,
+ "success": true
+}

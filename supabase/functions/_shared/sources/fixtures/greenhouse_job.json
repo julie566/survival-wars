@@ -1,0 +1,54 @@
+{
+ "absolute_url": "https://job-boards.greenhouse.io/mercury/jobs/6283895004",
+ "data_compliance": [
+  {
+   "type": "gdpr",
+   "requires_consent": false,
+   "requires_processing_consent": false,
+   "requires_retention_consent": false,
+   "retention_period": null,
+   "demographic_data_consent_applies": false
+  }
+ ],
+ "internal_job_id": 5248367004,
+ "location": {
+  "name": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States"
+ },
+ "metadata": [
+  {
+   "id": 12493794004,
+   "name": "Hide on Mercury jobs page?",
+   "value": null,
+   "value_type": "single_select"
+  }
+ ],
+ "id": 6283895004,
+ "updated_at": "2026-12-08T14:20:59-05:00",
+ "requisition_id": "JR00925",
+ "title": "Senior Product Designer - Invoicing",
+ "company_name": "Mercury",
+ "first_published": "2026-12-08T14:20:59-05:00",
+ "language": "en",
+ "application_deadline": null,
+ "content": "&lt;p&gt;Every business needs to get paid. For many of the startups and small businesses that bank with Mercury, that starts with sending an invoice. The process has to be effortless. A polished, professional invoice should take seconds to create. Customers should be able to pay easily. Once the payment arrives, it should match itself to the right invoice without anyone lifting a finger.&lt;/p&gt;\n&lt;p&gt;Mercury Invoicing is a fast-growing product serving customers across Technology, Professional services, and more. We’re looking for a Senior Product Designer to take a product that already works and make it even more powerful.&lt;/p&gt;\n&lt;p&gt;You’ll own the full Invoicing experience: the dashboard where businesses track what they’re owed, the builder where they create invoices, and the payer experience on the other side. This is an opportunity to shape the invoicing experience and decide how it grows to meet more complex customer needs without losing the simplicity that made customers choose it in the first place.&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;Mercury is a fintech company, not an FDIC-insured bank. Banking services provided through Choice Financial Group and Column N.A., Members FDIC.&lt;/em&gt;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;What you&#39;ll do&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Own design for Mercury Invoicing, from early product strategy through shipped experience, across every surface: the dashboard, the builder and the payer experience&lt;/li&gt;\n&lt;li&gt;Explore broadly and design from first principles, questioning inherited patterns and assumptions when a better answer may exist&lt;/li&gt;\n&lt;li&gt;Define how Invoicing grows and becomes more powerful for professional services businesses, while keeping the experience simple&lt;/li&gt;\n&lt;li&gt;Connect Invoicing to the rest of Mercury, including Books and accounting integrations, so invoices, payments, and the ledger stay in sync&lt;/li&gt;\n&lt;li&gt;Identify where AI can make getting paid meaningfully better, without chasing hype&lt;/li&gt;\n&lt;li&gt;Partner closely with Product, Engineering, and Data Science to deeply understand the problem, and shape what we should build&lt;/li&gt;\n&lt;li&gt;Define shared design patterns and raise the quality bar across Mercury through exceptional craft and design leadership&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;&lt;strong&gt;What you’ll bring&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;5+ years of experience leading complex, end-to-end product design initiatives&lt;/li&gt;\n&lt;li&gt;Experience taking new features from 0 to 1, particularly in payments, billing, invoicing, accounts receivable, or other workflow-heavy B2B products&lt;/li&gt;\n&lt;li&gt;A knack for understanding complicated systems and turning complex workflows into simple, delightful experiences&lt;/li&gt;\n&lt;li&gt;Comfort designing agentic workflows, with the judgment to balance automation with transparency, trust, and user control&lt;/li&gt;\n&lt;li&gt;Confidence navigat",
+ "departments": [
+  {
+   "id": 4034560004,
+   "name": "Design",
+   "child_ids": [],
+   "parent_id": 4050836004
+  }
+ ],
+ "offices": [
+  {
+   "id": 4021462004,
+   "name": "Any Office or Remote",
+   "location": null,
+   "child_ids": [],
+   "parent_id": null
+  }
+ ],
+ "ai_disclaimer": null,
+ "include_ai_disclaimer": null,
+ "ai_opt_out_request_url": "http://app4.greenhouse.io/ai_opt_out_request/job_post/6283895004/ai_opt_out"
+}

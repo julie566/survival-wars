@@ -1,0 +1,129 @@
+{
+ "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+ "updatedAt": 1797181237,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 988,
+ "jobs": [
+  {
+   "title": "Product Designer, Contract (Senior - Design Director)",
+   "excerpt": "Instrument is a digitally native design and technology company built to help brands unlock their full potential.",
+   "companyName": "Instrument",
+   "companySlug": "instrument",
+   "companyLogo": "https://cdn-images.himalayas.app/lkik2hu4pp6t3rl6a8pzzyo7ee5h",
+   "employmentType": "Contractor",
+   "minSalary": 61,
+   "maxSalary": 120,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "United States"
+   ],
+   "timezoneRestrictions": [
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    14
+   ],
+   "categories": [
+    "Product-Designer",
+    "UX-Designer",
+    "UI-Designer",
+    "Design-Director",
+    "Freelance-Designer",
+    "Product-Design-Director"
+   ],
+   "parentCategories": [
+    "Design"
+   ],
+   "description": "<div>\n<a href=\"https://himalayas.app/companies/instrument\">Instrument</a> is a digitally native design and technology company built to help brands unlock their full potential. Since 2005, our team of makers, thinkers, and storytellers has partnered with leading brands like Google, Nike, Uber, ŌURA, and Eventbrite to craft digital experiences that create impact and drive results.</div><div>Unlike traditional agencies, we don’t just design—we build. Our work lives at the intersection of taste and technology, powered by curiosity, thoughtful curation, and a commitment to delivering the most fitting solution for every brief. We bring this to life across three core offerings: <b>Brand, Marketing, and Product.</b>\n</div><div>As a member of our freelance network, you’ll collaborate with our teams to bring bold ideas to life—whether launching new brands, building digital products, or shaping experiences that move people. We welcome collaborators from all backgrounds and experiences who share our curiosity, creativity, and care for craft.</div><div>We believe great work comes from diverse perspectives and shared purpose. If you’re passionate about learning, experimenting, and making work that matters, we’d love to hear from you.</div><h3>The Need: </h3><ul><div>\n<p><a href=\"https://himalayas.app/companies/instrument\">Instrument</a> is looking for experienced freelance Product Designers to join upcoming digital product and experience work. These engagements may range from designing new",
+   "pubDate": 1796662227,
+   "expiryDate": 1801846227,
+   "applicationLink": "https://himalayas.app/companies/instrument/jobs/product-designer-contract-senior-design-director?utm_source=api",
+   "guid": "https://himalayas.app/companies/instrument/jobs/product-designer-contract-senior-design-director"
+  },
+  {
+   "title": "Product Designer",
+   "excerpt": "About Sendmarc We are a cyber security company that is on a mission to make the internet a safer place.",
+   "companyName": "Sendmarc",
+   "companySlug": "sendmarc",
+   "companyLogo": "https://cdn-images.himalayas.app/x0a0tkpncgbm52fjbs7mbjc5qk7x",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "South Africa"
+   ],
+   "timezoneRestrictions": [
+    2
+   ],
+   "categories": [
+    "Product-Designer",
+    "UX-Designer",
+    "UI-Designer",
+    "Interaction-Designer",
+    "Product-Design",
+    "Product-Design-Specialist",
+    "UX-Product-Design",
+    "Product-Design-(UX-UI)",
+    "Digital-Product-Designer",
+    "Product-UX-Design"
+   ],
+   "parentCategories": [
+    "Design"
+   ],
+   "description": "<h3>About <a href=\"https://himalayas.app/companies/sendmarc\">Sendmarc</a>\n</h3><p>We are a cyber security company that is on a mission to make the internet a safer place. We do this by delivering tooling and services related to an international standard, DMARC. Our technology enables organisations to protect their staff, customers, suppliers, and the whole world from email spoofing and impersonation attacks on their domains.</p><p>We’re a fully remote company with the majority of our builders working out of South Africa and sales teams in the Netherlands, the US, Latin America, Australia and the UK.</p><h3>Why This Role Exists</h3><p>The mission of this role is to create beautiful and user-friendly interfaces across <a href=\"https://himalayas.app/companies/sendmarc\">Sendmarc</a>’s digital products. </p><p><a href=\"https://himalayas.app/companies/sendmarc\">Sendmarc</a> ships new capability fast, across a growing set of products and surfaces. This role exists to make sure every feature we ship is clear, consistent, and genuinely easy to use.</p><p>You’ll work alongside <a href=\"https://himalayas.app/companies/sendmarc\">Sendmarc</a>’s existing product design function, building out the design system that keeps our interfaces consistent as the product surface area grows, and working closely with Product and Engineering to take ideas from concept to shipped feature.</p><h3>Outcomes</h3><p>The core outcomes this role is accountable for:</p><h3>End-to-End Product Design</h3><p>Design",
+   "pubDate": 1795107901,
+   "expiryDate": 1798017404,
+   "applicationLink": "https://himalayas.app/companies/sendmarc/jobs/product-designer-2997076912?utm_source=api",
+   "guid": "https://himalayas.app/companies/sendmarc/jobs/product-designer-2997076912"
+  },
+  {
+   "title": "Senior Product Designer/Industrial Designer",
+   "excerpt": "Our client is a fast-growing eCommerce company in the Patient Care space with a large presence in the Home Medical Equipment (HME) and Durable Medical Equipment (DME) niche.",
+   "companyName": "ScaleJet",
+   "companySlug": "scalejet",
+   "companyLogo": "https://cdn-images.himalayas.app/fi72679dk0z0uec79dqozfanm3le",
+   "employmentType": "Contractor",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Romania"
+   ],
+   "timezoneRestrictions": [
+    2
+   ],
+   "categories": [
+    "Product-Designer",
+    "Product-Design-Engineer",
+    "Industrial-Designer",
+    "Design-Engineer"
+   ],
+   "parentCategories": [
+    "Design",
+    "Hardware Engineer"
+   ],
+   "description": "<p>Our client is a fast-growing eCommerce company in the Patient Care space with a large presence in the Home Medical Equipment (HME) and Durable Medical Equipment (DME) niche. They are seeking a highly experienced professional to fill an immediate full-time remote <strong>Senior Product Designer/Industrial Designer</strong> opening.</p><p>As the <strong>Senior Product Designer/Industrial Designer</strong>, you will lead the design and development of next-generation patient care products - from concept through production - translating caregiver feedback, customer reviews, and competitive insights into profitable, manufacturable solutions with exceptional ergonomics, usability, and functional detail.</p><p>This is a full-time, remote independent contractor position.</p><h3>About the company:</h3><p>The company is a purpose-driven provider of Patient Care products dedicated to enhancing the lives of patients and caregivers. With thousands of positive reviews and a passionate, diverse team from around the globe, the company prides itself on creating products that are not only well-designed but genuinely useful. Customer obsession is a guiding principle that shapes the company's strategy, culture, and decisions.</p><p>The company's mission is centered on improving well-being through meticulous attention to detail and continuous listening to customer feedback, ensuring that its solutions meet real caregiving needs. Its vision is to empower patients and caregivers with innovative p",
+   "pubDate": 1793393465,
+   "expiryDate": 1798577464,
+   "applicationLink": "https://himalayas.app/companies/scalejet/jobs/senior-product-designer-industrial-designer-1356966910?utm_source=api",
+   "guid": "https://himalayas.app/companies/scalejet/jobs/senior-product-designer-industrial-designer-1356966910"
+  }
+ ]
+}
