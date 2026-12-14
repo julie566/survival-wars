@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "test": "deno test --allow-read supabase/functions",
+    "lint": "deno lint supabase/functions",
+    "fmt": "deno fmt supabase/functions"
+  },
+  "fmt": { "singleQuote": true, "lineWidth": 110 },
+  "lint": { "rules": { "exclude": ["no-explicit-any"] } }
+}
