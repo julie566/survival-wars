@@ -136,3 +136,8 @@ Deno.test('UTC+4 is eligible but UTC-4 is not', () => {
   assertEquals(classifyLocation(job({ location: 'Remote (UTC+4)' })), 'eligible');
   assertEquals(classifyLocation(job({ location: 'Remote (UTC-4)' })), 'unclear');
 });
+
+Deno.test('a US-only sentence in the description beats an "Anywhere" label', () => {
+  const d = 'Please note: we are only considering candidates who are currently based in the United States.';
+  assertEquals(classifyLocation(job({ location: 'Anywhere in the World', description: d })), 'restricted');
+});

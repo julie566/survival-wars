@@ -66,7 +66,8 @@ const himalayas: SourceSpec = {
   },
 };
 
-const xml = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true });
+// processEntities off: real feeds exceed the parser's entity-expansion limit; we decode ourselves.
+const xml = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true, processEntities: false });
 
 const wwr: SourceSpec = {
   url: 'https://weworkremotely.com/categories/remote-design-jobs.rss',
@@ -87,13 +88,14 @@ const wwr: SourceSpec = {
       const sep = raw.indexOf(': ');
       return {
         source: 'wwr',
-        externalId: String(i.guid ?? i.link),
+        externalId: cleanTitle(i.guid ?? i.link),
         title: sep > 0 ? raw.slice(sep + 2).trim() : raw,
         company: sep > 0 ? raw.slice(0, sep).trim() : '',
-        listingUrl: String(i.link ?? i.guid),
-        // <country>/<state> describe the company HQ; <region> is who can apply.
-        location: String(i.region ?? ''),
-        employmentType: i.type || undefined,
+        listingUrl: cleanTitle(i.link ?? i.guid),
+        // <country>/<state> describe the company HQ; <region> is who can apply. WWR labels many
+        // imported US-only jobs "Anywhere in the World", so that label carries no information.
+        location: /^anywhere in the world$/i.test(cleanTitle(i.region)) ? '' : cleanTitle(i.region),
+        employmentType: cleanTitle(i.type) || undefined,
         publishedAt: toIso(i.pubDate),
         description: plain(i.description),
       };

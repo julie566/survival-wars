@@ -51,6 +51,12 @@ const RESIDENCY = [
   'us citizens',
   'north america only',
   'americas only',
+  'currently based in the united states',
+  'currently based in the us',
+  'reside in the united states',
+  'reside in the us',
+  'us residents',
+  'residents of the united states',
 ];
 
 const COUNTRIES = [
@@ -92,9 +98,10 @@ export function classifyLocation(job: NormalizedJob): LocationClass {
     return job.locationRestrictions.some((r) => eligibleText(r)) ? 'eligible' : 'restricted';
   }
   const loc = job.location ?? '';
-  if (eligibleText(loc)) return 'eligible';
   const desc = (job.description ?? '').slice(0, 3000);
+  // Aggregator labels like "Anywhere" are often wrong; an explicit residency rule wins.
   if (anyPhrase(loc, RESIDENCY) || anyPhrase(desc, RESIDENCY)) return 'restricted';
+  if (eligibleText(loc)) return 'eligible';
   if (anyPhrase(loc, COUNTRIES) || containsPhrase(loc, 'georgia')) return 'restricted';
   return 'unclear';
 }
