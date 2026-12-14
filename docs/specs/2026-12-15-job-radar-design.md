@@ -57,7 +57,8 @@ Every notification and card shows the source name and links to that source's lis
 
 ### Security
 
-- Secrets (Supabase → Edge Functions → Secrets): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ALLOWED_TELEGRAM_USER_ID`. Supabase's own `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
+- Secrets entered by Yuliya (Supabase → Edge Functions → Secrets): `TELEGRAM_BOT_TOKEN`, `ALLOWED_TELEGRAM_USER_ID`.
+- Internal random secrets `cron_secret` and `telegram_webhook_secret` live in Supabase Vault. They were generated inside the database (`gen_random_bytes`) without the values ever leaving it; Edge Functions read them through a `service_role`-only SQL function. Supabase's own `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 - RLS enabled on all tables with no anon/authenticated policies. Only Edge Functions (service role) touch data.
 - The Mini App has no keys. It calls an `api` Edge Function, sending Telegram `initData`; the function verifies the HMAC signature with the bot token, checks `auth_date` freshness, and only accepts `ALLOWED_TELEGRAM_USER_ID`.
 - Bot webhook ignores updates from any other user.
@@ -80,7 +81,7 @@ Every notification and card shows the source name and links to that source's lis
 6. Unclear location (e.g. bare "Remote"): shown in the feed with a "Check location" tag, never notified.
 7. Russia-only / CIS-only jobs ("только РФ", "резидент РФ", "СНГ"): restricted, rejected.
 8. Rejected jobs: no Mini App view. The rejection log lives in the DB only (for tuning via SQL).
-9. Cron authentication: pg_cron/pg_net reads the key it needs from Supabase Vault. Yuliya enters it herself with one SQL command (the builder provides it with a placeholder).
+9. Cron authentication: pg_cron/pg_net reads `cron_secret` from Supabase Vault. At Yuliya's request the builder generated `cron_secret` and `telegram_webhook_secret` inside the database (values never returned to the builder); Yuliya enters only the bot token and her Telegram ID.
 
 ### Builder's calls (marked, Yuliya may override)
 
