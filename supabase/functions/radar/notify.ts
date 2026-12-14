@@ -6,7 +6,7 @@ import { dueDigestSlot, isQuiet } from '../_shared/schedule.ts';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-Deno.serve(async (req) => {
+export async function handleNotify(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   if (!verifySecret(req, await internalSecret('cron_secret'), 'x-cron-secret')) return json({ error: 'unauthorized' }, 401);
 
@@ -34,4 +34,4 @@ Deno.serve(async (req) => {
     console.error('notify failed', e);
     return json({ error: 'internal' }, 500);
   }
-});
+}

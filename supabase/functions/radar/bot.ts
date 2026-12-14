@@ -27,7 +27,7 @@ function realDeps(): BotDeps {
 
 /** One-off setup, called from SQL with the cron secret: registers the webhook and the command menu. */
 async function setup(): Promise<unknown> {
-  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/bot`;
+  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/radar/bot`;
   await tg('setWebhook', {
     url,
     secret_token: await internalSecret('telegram_webhook_secret'),
@@ -44,7 +44,7 @@ async function setup(): Promise<unknown> {
   return { webhook: url };
 }
 
-Deno.serve(async (req) => {
+export async function handleBot(req: Request): Promise<Response> {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
 
   if (req.headers.has('x-cron-secret')) {
@@ -69,4 +69,4 @@ Deno.serve(async (req) => {
     console.error('update failed', String(e));
   }
   return new Response('ok');
-});
+}
