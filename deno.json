@@ -5,5 +5,5 @@
     "fmt": "deno fmt supabase/functions"
   },
   "fmt": { "singleQuote": true, "lineWidth": 110 },
-  "lint": { "rules": { "exclude": ["no-explicit-any"] } }
+  "lint": { "rules": { "exclude": ["no-explicit-any", "no-import-prefix"] } }
 }

@@ -1,0 +1,72 @@
+import { internalSecret, verifySecret } from '../_shared/auth.ts';
+import { type BotDeps, handleUpdate } from '../_shared/bot_core.ts';
+import { adminClient, loadSettings } from '../_shared/db.ts';
+import { sendDigest } from '../_shared/digest.ts';
+import { tg } from '../_shared/telegram.ts';
+
+function realDeps(): BotDeps {
+  const db = adminClient();
+  return {
+    tg,
+    async setPaused(p) {
+      const s = await loadSettings(db);
+      const { error } = await db.from('settings').update({ data: { ...s, paused: p }, updated_at: new Date().toISOString() })
+        .eq('id', 1);
+      if (error) throw error;
+    },
+    async setAction(jobId, state) {
+      const { error } = await db.from('job_actions').upsert({ job_id: jobId, state, updated_at: new Date().toISOString() });
+      if (error) throw error;
+    },
+    async sendDigestNow() {
+      return sendDigest(db, await loadSettings(db), new Date());
+    },
+    allowedUserId: Deno.env.get('ALLOWED_TELEGRAM_USER_ID') ?? '',
+  };
+}
+
+/** One-off setup, called from SQL with the cron secret: registers the webhook and the command menu. */
+async function setup(): Promise<unknown> {
+  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/bot`;
+  await tg('setWebhook', {
+    url,
+    secret_token: await internalSecret('telegram_webhook_secret'),
+    allowed_updates: ['message', 'callback_query'],
+    drop_pending_updates: true,
+  });
+  await tg('setMyCommands', {
+    commands: [
+      { command: 'digest', description: 'Send a digest now' },
+      { command: 'pause', description: 'Pause notifications' },
+      { command: 'resume', description: 'Resume notifications' },
+    ],
+  });
+  return { webhook: url };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return new Response('method', { status: 405 });
+
+  if (req.headers.has('x-cron-secret')) {
+    if (!verifySecret(req, await internalSecret('cron_secret'), 'x-cron-secret')) {
+      return new Response('unauthorized', { status: 401 });
+    }
+    try {
+      return Response.json(await setup());
+    } catch (e) {
+      console.error('setup failed', String(e));
+      return Response.json({ error: String(e) }, { status: 500 });
+    }
+  }
+
+  if (!verifySecret(req, await internalSecret('telegram_webhook_secret'), 'x-telegram-bot-api-secret-token')) {
+    return new Response('unauthorized', { status: 401 });
+  }
+  try {
+    await handleUpdate(await req.json(), realDeps());
+  } catch (e) {
+    // Answer 200 anyway so Telegram does not retry the same update forever.
+    console.error('update failed', String(e));
+  }
+  return new Response('ok');
+});
