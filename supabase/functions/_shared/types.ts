@@ -1,4 +1,5 @@
-export type SourceCode =
+/** The fixed sources; each Telegram channel is its own source `tg:<username>`. */
+export type BuiltinSource =
   | 'remotive'
   | 'remoteok'
   | 'himalayas'
@@ -8,10 +9,12 @@ export type SourceCode =
   | 'lever'
   | 'ashby';
 
+export type SourceCode = BuiltinSource | `tg:${string}`;
+
 export type AggregatorCode = 'remotive' | 'remoteok' | 'himalayas' | 'wwr' | 'jobicy';
 export type AtsCode = 'greenhouse' | 'lever' | 'ashby';
 
-export const SOURCE_LABEL: Record<SourceCode, string> = {
+export const SOURCE_LABEL: Record<BuiltinSource, string> = {
   remotive: 'Remotive',
   remoteok: 'Remote OK',
   himalayas: 'Himalayas',
