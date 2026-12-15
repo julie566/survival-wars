@@ -31,6 +31,13 @@ function fakeDeps(over: Partial<ApiDeps> = {}) {
     ) => (calls.push(['addCompany', ats, slug, name]),
       Promise.resolve({ id: 9, ats, slug, name, enabled: true })),
     setCompanyEnabled: (id, on) => (calls.push(['setCompanyEnabled', id, on]), Promise.resolve(id !== 404)),
+    listChannels: () => Promise.resolve([{ id: 1, username: 'ux_jobs', note: 'english', enabled: false }]),
+    channelExists: (u) => Promise.resolve(u === 'ux_jobs'),
+    channelIsPublic: (u) => Promise.resolve(u !== 'private_room'),
+    addChannel: (
+      u,
+    ) => (calls.push(['addChannel', u]), Promise.resolve({ id: 8, username: u, note: '', enabled: true })),
+    setChannelEnabled: (id, on) => (calls.push(['setChannelEnabled', id, on]), Promise.resolve(id !== 404)),
     ...over,
   };
   return { d, calls };
@@ -206,5 +213,45 @@ Deno.test('a huge body is refused', async () => {
   const { d, calls } = fakeDeps();
   const r = await handleApi(req('PATCH', '/settings', { roleExclude: ['a'], pad: 'x'.repeat(40_000) }), d);
   assertEquals(r.status, 413);
+  assertEquals(calls, []);
+});
+
+Deno.test('channels: list, bad link, duplicate, not public, added', async () => {
+  const { d, calls } = fakeDeps();
+  const list = await handleApi(req('GET', '/channels'), d);
+  assertEquals(list.status, 200);
+  assertEquals((await list.json())[0].username, 'ux_jobs');
+
+  const bad = await handleApi(req('POST', '/channels', { input: 't.me/+secretinvite' }), d);
+  assertEquals([bad.status, (await bad.json()).error], [400, 'unknown_channel_link']);
+  const missing = await handleApi(req('POST', '/channels', {}), d);
+  assertEquals(missing.status, 400);
+  const dup = await handleApi(req('POST', '/channels', { input: '@UX_Jobs' }), d);
+  assertEquals([dup.status, (await dup.json()).error], [409, 'already_added']);
+  const closed = await handleApi(req('POST', '/channels', { input: 'https://t.me/private_room' }), d);
+  assertEquals([closed.status, (await closed.json()).error], [422, 'channel_not_public']);
+
+  const ok = await handleApi(req('POST', '/channels', { input: 'https://t.me/s/new_design_jobs' }), d);
+  assertEquals(ok.status, 201);
+  assertEquals((await ok.json()).username, 'new_design_jobs');
+  assertEquals(calls.filter((c) => c[0] === 'addChannel'), [['addChannel', 'new_design_jobs']]);
+});
+
+Deno.test('channel on and off', async () => {
+  const { d, calls } = fakeDeps();
+  assertEquals((await handleApi(req('PATCH', '/channels/3', { enabled: true }), d)).status, 200);
+  assertEquals((await handleApi(req('PATCH', '/channels/3', { enabled: 'yes' }), d)).status, 400);
+  assertEquals((await handleApi(req('PATCH', '/channels/404', { enabled: false }), d)).status, 404);
+  assertEquals((await handleApi(req('PATCH', '/channels/abc', { enabled: false }), d)).status, 404);
+  assertEquals(calls.filter((c) => c[0] === 'setChannelEnabled'), [['setChannelEnabled', 3, true], ['setChannelEnabled', 404, false]]);
+});
+
+Deno.test('channels need auth', async () => {
+  const { d, calls } = fakeDeps();
+  assertEquals((await handleApi(req('GET', '/channels', undefined, null), d)).status, 401);
+  assertEquals(
+    (await handleApi(req('POST', '/channels', { input: 'new_design_jobs' }, 'bad'), d)).status,
+    401,
+  );
   assertEquals(calls, []);
 });

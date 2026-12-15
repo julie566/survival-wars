@@ -1,15 +1,16 @@
 import { type ApiDeps, handleApi } from '../_shared/api_core.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import { ashbyBoard, greenhouseList, leverBoard } from '../_shared/sources/ats.ts';
+import { telegramChannel } from '../_shared/sources/telegram.ts';
 import type { AtsCode } from '../_shared/types.ts';
 import { verifyInitData } from '../_shared/webapp_auth.ts';
 
 const USER_AGENT = 'survival-wars/1.0 (personal job alerts)';
 const FK_VIOLATION = '23503';
 
-async function getText(url: string): Promise<{ status: number; body: string }> {
+async function getText(url: string, accept = 'application/json'): Promise<{ status: number; body: string }> {
   const r = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+    headers: { 'User-Agent': USER_AGENT, Accept: accept },
     signal: AbortSignal.timeout(10_000),
   });
   return { status: r.status, body: await r.text() };
@@ -17,7 +18,7 @@ async function getText(url: string): Promise<{ status: number; body: string }> {
 
 function realDeps(): ApiDeps {
   const db = adminClient();
-  const latest = async (table: 'sources' | 'companies') => {
+  const latest = async (table: 'sources' | 'companies' | 'channels') => {
     const { data, error } = await db.from(table).select('last_ok_at').not('last_ok_at', 'is', null)
       .order('last_ok_at', { ascending: false }).limit(1);
     if (error) throw error;
@@ -40,8 +41,8 @@ function realDeps(): ApiDeps {
     },
 
     async lastUpdate() {
-      const [a, b] = await Promise.all([latest('sources'), latest('companies')]);
-      return [a, b].filter(Boolean).sort().pop() ?? null;
+      const times = await Promise.all([latest('sources'), latest('companies'), latest('channels')]);
+      return times.filter(Boolean).sort().pop() ?? null;
     },
 
     async setAction(jobId, state) {
@@ -134,6 +135,46 @@ function realDeps(): ApiDeps {
 
     async setCompanyEnabled(id, enabled) {
       const { data, error } = await db.from('companies').update({ enabled }).eq('id', id).select('id');
+      if (error) throw error;
+      return (data?.length ?? 0) > 0;
+    },
+
+    async listChannels() {
+      const { data, error } = await db.from('channels')
+        .select('id, username, note, enabled, last_checked_at, last_status')
+        .order('username', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+
+    async channelExists(username) {
+      const { count, error } = await db.from('channels').select('id', { count: 'exact', head: true })
+        .eq('username', username);
+      if (error) throw error;
+      return (count ?? 0) > 0;
+    },
+
+    async channelIsPublic(username) {
+      const spec = telegramChannel(username);
+      try {
+        const r = await getText(spec.url, 'text/html');
+        if (r.status !== 200) return false;
+        spec.parse(r.body);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    async addChannel(username) {
+      const { data, error } = await db.from('channels').insert({ username, note: '', enabled: true })
+        .select('id, username, note, enabled, last_checked_at, last_status').single();
+      if (error) throw error;
+      return data;
+    },
+
+    async setChannelEnabled(id, enabled) {
+      const { data, error } = await db.from('channels').update({ enabled }).eq('id', id).select('id');
       if (error) throw error;
       return (data?.length ?? 0) > 0;
     },

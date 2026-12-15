@@ -1,5 +1,6 @@
 import { errorText } from './auth.ts';
 import { parseBoardUrl } from './company_url.ts';
+import { parseChannelInput } from './sources/telegram.ts';
 import type { AtsCode, Settings } from './types.ts';
 import type { VerifyResult } from './webapp_auth.ts';
 
@@ -21,6 +22,15 @@ export interface ApiDeps {
   addCompany(ats: AtsCode, slug: string, name: string): Promise<unknown>;
   /** false when the company does not exist */
   setCompanyEnabled(id: number, enabled: boolean): Promise<boolean>;
+  listChannels(): Promise<unknown[]>;
+  /** true when the channel is already in the list */
+  channelExists(username: string): Promise<boolean>;
+  /** true when t.me/s/<username> shows a public message list */
+  channelIsPublic(username: string): Promise<boolean>;
+  /** Inserts the channel enabled, with an empty note. */
+  addChannel(username: string): Promise<unknown>;
+  /** false when the channel does not exist */
+  setChannelEnabled(id: number, enabled: boolean): Promise<boolean>;
 }
 
 const CORS = {
@@ -109,6 +119,20 @@ async function addCompany(body: any, d: ApiDeps): Promise<Response> {
   return json(await d.addCompany(board.ats, board.slug, name), 201);
 }
 
+async function addChannel(body: any, d: ApiDeps): Promise<Response> {
+  const username = typeof body?.input === 'string' ? parseChannelInput(body.input) : null;
+  if (!username) return fail(400, 'unknown_channel_link');
+  if (await d.channelExists(username)) return fail(409, 'already_added');
+  if (!(await d.channelIsPublic(username))) return fail(422, 'channel_not_public');
+  return json(await d.addChannel(username), 201);
+}
+
+async function setEnabled(req: Request, id: string, set: (id: number, on: boolean) => Promise<boolean>) {
+  const body = await readBody(req);
+  if (typeof body?.enabled !== 'boolean') return fail(400, 'bad_enabled');
+  return (await set(Number(id), body.enabled)) ? json({ ok: true }) : fail(404, 'not_found');
+}
+
 async function route(req: Request, path: string, d: ApiDeps): Promise<Response> {
   const m = req.method;
   if (m === 'GET' && path === '/feed') {
@@ -138,13 +162,15 @@ async function route(req: Request, path: string, d: ApiDeps): Promise<Response> 
   }
 
   const company = /^\/companies\/(\d{1,15})$/.exec(path);
-  if (company && m === 'PATCH') {
-    const body = await readBody(req);
-    if (typeof body?.enabled !== 'boolean') return fail(400, 'bad_enabled');
-    return (await d.setCompanyEnabled(Number(company[1]), body.enabled))
-      ? json({ ok: true })
-      : fail(404, 'not_found');
+  if (company && m === 'PATCH') return setEnabled(req, company[1], d.setCompanyEnabled);
+
+  if (path === '/channels') {
+    if (m === 'GET') return json(await d.listChannels());
+    if (m === 'POST') return addChannel(await readBody(req), d);
   }
+
+  const channel = /^\/channels\/(\d{1,15})$/.exec(path);
+  if (channel && m === 'PATCH') return setEnabled(req, channel[1], d.setChannelEnabled);
 
   return fail(404, 'not_found');
 }
