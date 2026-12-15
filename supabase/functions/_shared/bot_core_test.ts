@@ -6,6 +6,7 @@ import {
   type BotDeps,
   coverUrl,
   handleUpdate,
+  replyKeyboard,
   START_TEXT,
   startMarkup,
 } from './bot_core.ts';
@@ -56,14 +57,43 @@ const MENU = (paused: boolean) => [[
 ]];
 const APP_ROW = [{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }];
 
-Deno.test('/start explains the bot and offers the main actions as buttons', async () => {
+const KEYS = (paused: boolean) => ({
+  keyboard: [[{ text: "what's new" }, { text: paused ? 'resume alerts' : 'pause alerts' }]],
+  resize_keyboard: true,
+  is_persistent: true,
+});
+
+Deno.test('/start explains the bot and puts the main actions above the input box', async () => {
   const f = fake();
   await handleUpdate(msg('/start'), f.d);
-  assertEquals(f.calls, [['sendMessage', {
-    chat_id: 111,
-    text: START_TEXT,
-    reply_markup: { inline_keyboard: MENU(false) },
-  }]]);
+  assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: START_TEXT, reply_markup: KEYS(false) }]]);
+});
+
+Deno.test('the keyboard shows resume while alerts are paused', async () => {
+  assertEquals(replyKeyboard(true), KEYS(true));
+  const f = fake(0, '', true);
+  await handleUpdate(msg('/start'), f.d);
+  assertEquals(f.calls[0][1].reply_markup, KEYS(true));
+});
+
+Deno.test('keyboard taps work like the commands', async () => {
+  const f = fake(0);
+  await handleUpdate(msg('pause alerts'), f.d);
+  await handleUpdate(msg('Resume alerts '), f.d);
+  await handleUpdate(msg("what's new"), f.d);
+  assertEquals(f.paused, [true, false]);
+  assertEquals(f.digests(), 1);
+  assertEquals(f.calls, [
+    ['sendMessage', { chat_id: 111, text: 'paused, enjoy the silence', reply_markup: KEYS(true) }],
+    ['sendMessage', { chat_id: 111, text: 'back on watch', reply_markup: KEYS(false) }],
+    ['sendMessage', { chat_id: 111, text: 'nothing new, the market is thinking' }],
+  ]);
+});
+
+Deno.test('other text gets no reply', async () => {
+  const f = fake();
+  await handleUpdate(msg('hello there'), f.d);
+  assertEquals(f.calls, []);
 });
 
 Deno.test('greeting buttons show resume while alerts are paused', () => {
@@ -150,7 +180,7 @@ Deno.test('/start sends the cover with the greeting once the app is deployed', a
     chat_id: 111,
     photo: 'https://sw.example.app/cover-chair.png',
     caption: START_TEXT,
-    reply_markup: { inline_keyboard: [APP_ROW, ...MENU(false)] },
+    reply_markup: KEYS(false),
   }]]);
 });
 
@@ -160,6 +190,7 @@ Deno.test('/pause and /resume', async () => {
   await handleUpdate(msg('/resume@JobRadarBot'), f.d);
   assertEquals(f.paused, [true, false]);
   assertEquals(f.calls.map((c) => c[1].text), ['paused, enjoy the silence', 'back on watch']);
+  assertEquals(f.calls.map((c) => c[1].reply_markup), [KEYS(true), KEYS(false)]);
 });
 
 Deno.test('/digest with nothing new', async () => {

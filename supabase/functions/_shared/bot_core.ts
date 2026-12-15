@@ -49,7 +49,26 @@ export function coverUrl(appUrl: string): string {
   return appUrl ? new URL('/cover-chair.png', appUrl).href : '';
 }
 
-/** Greeting keyboard: the app, then the two everyday actions. Pause flips to resume while paused. */
+/**
+ * Persistent keyboard above the input box with the two everyday actions; pause flips to resume while
+ * paused. A tap sends its label as text. The app opens from the chat's menu button next to the input.
+ */
+export function replyKeyboard(paused: boolean) {
+  return {
+    keyboard: [[{ text: "what's new" }, { text: paused ? 'resume alerts' : 'pause alerts' }]],
+    resize_keyboard: true,
+    is_persistent: true,
+  };
+}
+
+/** Keyboard taps arrive as their label text; they map onto the commands. */
+const KEY_COMMANDS: Record<string, string> = {
+  "what's new": '/digest',
+  'pause alerts': '/pause',
+  'resume alerts': '/resume',
+};
+
+/** Inline buttons of greetings sent before the persistent keyboard; their callbacks still work. */
 export function startMarkup(appUrl: string, paused: boolean) {
   const rows: unknown[][] = [];
   if (appUrl) rows.push([{ text: APP_BUTTON_TEXT, web_app: { url: appUrl } }]);
@@ -125,15 +144,16 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
   }
 
   const chatId = update.message?.chat?.id;
-  const command = String(update.message?.text ?? '').trim().split(/\s+/)[0].replace(/@\w+$/, '')
-    .toLowerCase();
-  const say = (text: string) => d.tg('sendMessage', { chat_id: chatId, text });
+  const text = String(update.message?.text ?? '').trim().toLowerCase();
+  const command = KEY_COMMANDS[text] ?? text.split(/\s+/)[0].replace(/@\w+$/, '');
+  const say = (text: string, reply_markup?: unknown) =>
+    d.tg('sendMessage', { chat_id: chatId, text, ...(reply_markup ? { reply_markup } : {}) });
 
   switch (command) {
     case '/start':
     case '/help': {
       const appUrl = await d.appUrl();
-      const markup = startMarkup(appUrl, await d.isPaused());
+      const markup = replyKeyboard(await d.isPaused());
       if (appUrl) {
         await d.tg('sendPhoto', {
           chat_id: chatId,
@@ -148,11 +168,11 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
     }
     case '/pause':
       await d.setPaused(true);
-      await say('paused, enjoy the silence');
+      await say('paused, enjoy the silence', replyKeyboard(true));
       return;
     case '/resume':
       await d.setPaused(false);
-      await say('back on watch');
+      await say('back on watch', replyKeyboard(false));
       return;
     case '/digest':
       if ((await d.sendDigestNow()) === 0) await say('nothing new, the market is thinking');
