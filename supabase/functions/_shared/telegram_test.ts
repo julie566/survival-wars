@@ -42,8 +42,8 @@ Deno.test('formatJob names and links every source', () => {
   );
   assert(
     m.text.includes(
-      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
-        '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a>, published 2 hours ago',
+      'published 2 hours ago via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+        '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a>',
     ),
   );
 });
@@ -105,15 +105,16 @@ Deno.test('formatJob exact layout and buttons', () => {
   const m = formatJob(job(), NOW);
   assertEquals(
     m.text,
-    '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
+    'strong match, looks like your type\n\n' +
+      '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
       'Acme, Worldwide\n' +
-      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, published 2 hours ago',
+      'published 2 hours ago via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>',
   );
   assertEquals(m.reply_markup, {
-    inline_keyboard: [[{ text: 'save', callback_data: 'save:42' }, {
-      text: 'hide',
-      callback_data: 'hide:42',
-    }]],
+    inline_keyboard: [
+      [{ text: 'open job', url: 'https://boards.greenhouse.io/acme/jobs/1' }],
+      [{ text: 'save', callback_data: 'save:42' }, { text: 'hide', callback_data: 'hide:42' }],
+    ],
   });
 });
 

@@ -37,6 +37,9 @@ function realDeps(): BotDeps {
     async appUrl() {
       return (await loadSettings(db)).miniAppUrl;
     },
+    async isPaused() {
+      return (await loadSettings(db)).paused;
+    },
     allowedUserId: Deno.env.get('ALLOWED_TELEGRAM_USER_ID') ?? '',
   };
 }

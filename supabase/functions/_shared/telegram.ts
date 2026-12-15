@@ -31,19 +31,21 @@ const sourceLinks = (j: JobForMessage) =>
 
 export function formatJob(j: JobForMessage, now: Date): { text: string; reply_markup: unknown } {
   const url = j.sources[0]?.listing_url ?? '';
+  // Instant alerts are only sent for strong matches.
   const text = [
+    'strong match, looks like your type',
+    '',
     `<b>${link(url, j.title)}</b>`,
     `${escapeHtml(j.company)}, ${escapeHtml(j.location || 'location not set')}`,
-    `${sourceLinks(j)}, published ${relativeTime(j.published_at, now)}`,
+    `published ${relativeTime(j.published_at, now)} via ${sourceLinks(j)}`,
   ].join('\n');
+  const actions = [{ text: 'save', callback_data: `save:${j.id}` }, {
+    text: 'hide',
+    callback_data: `hide:${j.id}`,
+  }];
   return {
     text,
-    reply_markup: {
-      inline_keyboard: [[{ text: 'save', callback_data: `save:${j.id}` }, {
-        text: 'hide',
-        callback_data: `hide:${j.id}`,
-      }]],
-    },
+    reply_markup: { inline_keyboard: url ? [[{ text: 'open job', url }], actions] : [actions] },
   };
 }
 

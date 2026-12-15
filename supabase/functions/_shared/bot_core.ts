@@ -1,4 +1,4 @@
-import { appButton } from './telegram.ts';
+import { APP_BUTTON_TEXT } from './telegram.ts';
 
 export interface BotDeps {
   tg(method: string, payload: unknown): Promise<unknown>;
@@ -7,25 +7,23 @@ export interface BotDeps {
   sendDigestNow(): Promise<number>;
   /** The Mini App URL from settings; empty until it is deployed. */
   appUrl(): Promise<string>;
+  /** Whether alerts are paused right now (drives the pause/resume button). */
+  isPaused(): Promise<boolean>;
   allowedUserId: string;
 }
 
 // Copy rules: lowercase, no dot separators, dry irony (Yuliya's tone).
 export const START_TEXT = [
-  'survival wars is on',
+  "hi, i'm survival wars",
   '',
   "i read job boards so you don't have to",
-  'you only get what fits: remote product design, open to georgia, no us-only traps',
+  'you only get remote product design open to georgia, minus the us-only traps',
   '',
   'strong matches arrive right away',
-  'everything else waits for 10:00 and 18:00 tbilisi time',
+  'the rest waits for 10:00 and 18:00 tbilisi time',
   'from 23:00 to 09:00 i keep quiet, unlike recruiters',
   '',
-  "/digest  what's new, right now",
-  '/pause  i go quiet',
-  "/resume  i'm back",
-  '',
-  'drink some water',
+  'buttons below, drink some water',
 ].join('\n');
 
 /** Shown in an empty chat before Start (max 512). */
@@ -51,6 +49,19 @@ export function coverUrl(appUrl: string): string {
   return appUrl ? new URL('/cover-chair.png', appUrl).href : '';
 }
 
+/** Greeting keyboard: the app, then the two everyday actions. Pause flips to resume while paused. */
+export function startMarkup(appUrl: string, paused: boolean) {
+  const rows: unknown[][] = [];
+  if (appUrl) rows.push([{ text: APP_BUTTON_TEXT, web_app: { url: appUrl } }]);
+  rows.push([
+    { text: "what's new", callback_data: 'menu:digest' },
+    paused
+      ? { text: 'resume alerts', callback_data: 'menu:resume' }
+      : { text: 'pause alerts', callback_data: 'menu:pause' },
+  ]);
+  return { inline_keyboard: rows };
+}
+
 const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string; toast: string }> = {
   save: { state: 'saved', label: 'saved', toast: 'saved, find it in the app' },
   hide: { state: 'hidden', label: 'hidden', toast: 'hidden, it never happened' },
@@ -62,6 +73,31 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
 
   if (update.callback_query) {
     const cb = update.callback_query;
+    const menu = /^menu:(digest|pause|resume)$/.exec(String(cb.data ?? ''));
+    if (menu) {
+      if (menu[1] === 'digest') {
+        const sent = await d.sendDigestNow();
+        await d.tg('answerCallbackQuery', {
+          callback_query_id: cb.id,
+          ...(sent === 0 ? { text: 'nothing new, the market is thinking' } : {}),
+        });
+        return;
+      }
+      const paused = menu[1] === 'pause';
+      await d.setPaused(paused);
+      await d.tg('answerCallbackQuery', {
+        callback_query_id: cb.id,
+        text: paused ? 'paused, enjoy the silence' : 'back on watch',
+      });
+      if (cb.message) {
+        await d.tg('editMessageReplyMarkup', {
+          chat_id: cb.message.chat.id,
+          message_id: cb.message.message_id,
+          reply_markup: startMarkup(await d.appUrl(), paused),
+        });
+      }
+      return;
+    }
     const m = /^(save|hide):(\d+)$/.exec(String(cb.data ?? ''));
     if (!m) {
       await d.tg('answerCallbackQuery', { callback_query_id: cb.id });
@@ -74,7 +110,15 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
       await d.tg('editMessageReplyMarkup', {
         chat_id: cb.message.chat.id,
         message_id: cb.message.message_id,
-        reply_markup: { inline_keyboard: [[{ text: action.label, callback_data: 'noop' }]] },
+        // Keep the link rows (open job), swap the save/hide row for the result.
+        reply_markup: {
+          inline_keyboard: [
+            ...(cb.message.reply_markup?.inline_keyboard ?? []).filter((row: any[]) =>
+              row.every((b) => typeof b?.url === 'string')
+            ),
+            [{ text: action.label, callback_data: 'noop' }],
+          ],
+        },
       });
     }
     return;
@@ -89,7 +133,7 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
     case '/start':
     case '/help': {
       const appUrl = await d.appUrl();
-      const markup = appButton(appUrl);
+      const markup = startMarkup(appUrl, await d.isPaused());
       if (appUrl) {
         await d.tg('sendPhoto', {
           chat_id: chatId,
@@ -98,7 +142,7 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
           reply_markup: markup,
         });
       } else {
-        await d.tg('sendMessage', { chat_id: chatId, text: START_TEXT });
+        await d.tg('sendMessage', { chat_id: chatId, text: START_TEXT, reply_markup: markup });
       }
       return;
     }

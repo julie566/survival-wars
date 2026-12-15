@@ -7,9 +7,10 @@ import {
   coverUrl,
   handleUpdate,
   START_TEXT,
+  startMarkup,
 } from './bot_core.ts';
 
-function fake(digestCount = 0, appUrl = '') {
+function fake(digestCount = 0, appUrl = '', isPaused = false) {
   const calls: [string, any][] = [];
   const paused: boolean[] = [];
   const actions: [number, string][] = [];
@@ -32,6 +33,7 @@ function fake(digestCount = 0, appUrl = '') {
       return Promise.resolve(digestCount);
     },
     appUrl: () => Promise.resolve(appUrl),
+    isPaused: () => Promise.resolve(isPaused),
     allowedUserId: '111',
   };
   return { d, calls, paused, actions, digests: () => digests };
@@ -46,14 +48,81 @@ Deno.test('updates from another user are ignored', async () => {
   assertEquals(f.paused, []);
 });
 
-Deno.test('/start explains the bot', async () => {
+const MENU = (paused: boolean) => [[
+  { text: "what's new", callback_data: 'menu:digest' },
+  paused
+    ? { text: 'resume alerts', callback_data: 'menu:resume' }
+    : { text: 'pause alerts', callback_data: 'menu:pause' },
+]];
+const APP_ROW = [{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }];
+
+Deno.test('/start explains the bot and offers the main actions as buttons', async () => {
   const f = fake();
   await handleUpdate(msg('/start'), f.d);
-  assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: START_TEXT }]]);
+  assertEquals(f.calls, [['sendMessage', {
+    chat_id: 111,
+    text: START_TEXT,
+    reply_markup: { inline_keyboard: MENU(false) },
+  }]]);
+});
+
+Deno.test('greeting buttons show resume while alerts are paused', () => {
+  assertEquals(startMarkup('https://sw.example.app', true), { inline_keyboard: [APP_ROW, ...MENU(true)] });
+  assertEquals(startMarkup('', false), { inline_keyboard: MENU(false) });
+});
+
+Deno.test("what's new button sends the digest and says so when there is nothing", async () => {
+  const f = fake(0);
+  await handleUpdate({ callback_query: { id: 'm1', data: 'menu:digest', from: { id: 111 } } }, f.d);
+  assertEquals(f.digests(), 1);
+  assertEquals(f.calls, [['answerCallbackQuery', {
+    callback_query_id: 'm1',
+    text: 'nothing new, the market is thinking',
+  }]]);
+  const g = fake(4);
+  await handleUpdate({ callback_query: { id: 'm2', data: 'menu:digest', from: { id: 111 } } }, g.d);
+  assertEquals(g.calls, [['answerCallbackQuery', { callback_query_id: 'm2' }]]);
+});
+
+Deno.test('pause button pauses and flips the greeting to resume', async () => {
+  const f = fake(0, 'https://sw.example.app');
+  await handleUpdate({
+    callback_query: {
+      id: 'm3',
+      data: 'menu:pause',
+      from: { id: 111 },
+      message: { message_id: 9, chat: { id: 111 } },
+    },
+  }, f.d);
+  assertEquals(f.paused, [true]);
+  assertEquals(f.calls, [
+    ['answerCallbackQuery', { callback_query_id: 'm3', text: 'paused, enjoy the silence' }],
+    ['editMessageReplyMarkup', {
+      chat_id: 111,
+      message_id: 9,
+      reply_markup: { inline_keyboard: [APP_ROW, ...MENU(true)] },
+    }],
+  ]);
+});
+
+Deno.test('resume button resumes and flips the greeting to pause', async () => {
+  const f = fake(0, 'https://sw.example.app', true);
+  await handleUpdate({
+    callback_query: {
+      id: 'm4',
+      data: 'menu:resume',
+      from: { id: 111 },
+      message: { message_id: 9, chat: { id: 111 } },
+    },
+  }, f.d);
+  assertEquals(f.paused, [false]);
+  assertEquals(f.calls[0], ['answerCallbackQuery', { callback_query_id: 'm4', text: 'back on watch' }]);
+  assertEquals(f.calls[1][1].reply_markup, { inline_keyboard: [APP_ROW, ...MENU(false)] });
 });
 
 Deno.test('greeting is lowercase, dry and fits a photo caption', () => {
-  assertEquals(START_TEXT.startsWith('survival wars is on'), true);
+  assertEquals(START_TEXT.startsWith("hi, i'm survival wars"), true);
+  assertEquals(START_TEXT.includes('/digest'), false);
   assertEquals(START_TEXT, START_TEXT.toLowerCase());
   assertEquals(START_TEXT.includes('·'), false);
   assertEquals(START_TEXT.length <= 1024, true);
@@ -81,9 +150,7 @@ Deno.test('/start sends the cover with the greeting once the app is deployed', a
     chat_id: 111,
     photo: 'https://sw.example.app/cover-chair.png',
     caption: START_TEXT,
-    reply_markup: {
-      inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
-    },
+    reply_markup: { inline_keyboard: [APP_ROW, ...MENU(false)] },
   }]]);
 });
 
@@ -115,7 +182,16 @@ Deno.test('Hide button stores the action and updates the message', async () => {
       id: 'cb1',
       data: 'hide:42',
       from: { id: 111 },
-      message: { message_id: 7, chat: { id: 111 } },
+      message: {
+        message_id: 7,
+        chat: { id: 111 },
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: 'open job', url: 'https://x.test/1' }],
+            [{ text: 'save', callback_data: 'save:42' }, { text: 'hide', callback_data: 'hide:42' }],
+          ],
+        },
+      },
     },
   }, f.d);
   assertEquals(f.actions, [[42, 'hidden']]);
@@ -124,7 +200,12 @@ Deno.test('Hide button stores the action and updates the message', async () => {
     ['editMessageReplyMarkup', {
       chat_id: 111,
       message_id: 7,
-      reply_markup: { inline_keyboard: [[{ text: 'hidden', callback_data: 'noop' }]] },
+      reply_markup: {
+        inline_keyboard: [[{ text: 'open job', url: 'https://x.test/1' }], [{
+          text: 'hidden',
+          callback_data: 'noop',
+        }]],
+      },
     }],
   ]);
 });
@@ -140,7 +221,10 @@ Deno.test('Save button', async () => {
     },
   }, f.d);
   assertEquals(f.actions, [[5, 'saved']]);
-  assertEquals(f.calls[0], ['answerCallbackQuery', { callback_query_id: 'cb2', text: 'saved, find it in the app' }]);
+  assertEquals(f.calls[0], ['answerCallbackQuery', {
+    callback_query_id: 'cb2',
+    text: 'saved, find it in the app',
+  }]);
 });
 
 Deno.test('noop and malformed callbacks only answer', async () => {
