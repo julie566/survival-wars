@@ -213,3 +213,35 @@ Deno.test('data-heavy product signals still count', () => {
   });
   assertEquals(r.strong, true);
 });
+
+Deno.test('Russian role names in other cases match the role', () => {
+  for (
+    const title of [
+      'Ищем дизайнера продукта для ML-платформы',
+      'Ищем продуктового дизайнера в финтех',
+      'Нужен UX/UI-дизайнера',
+    ]
+  ) {
+    assertEquals(ev({ title, location: 'Удалённо, весь мир' }).status, 'passed', title);
+  }
+});
+
+Deno.test('a graphic designer in Russian is title_excluded', () => {
+  assertEquals(ev({ title: 'Графический и продуктовый дизайнер' }).rejectReason, 'title_excluded');
+});
+
+Deno.test('a channel post written in Ukrainian is rejected as ukraine', () => {
+  assertEquals(
+    ev({
+      source: 'tg:designhunters',
+      title: 'Product Designer',
+      description: 'Шукаємо дизайнера, який любить складні інтерфейси',
+    })
+      .rejectReason,
+    'ukraine',
+  );
+});
+
+Deno.test('Benelux still does not match ux', () => {
+  assertEquals(ev({ title: 'Benelux designer' }).rejectReason, 'role');
+});

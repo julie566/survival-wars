@@ -25,6 +25,12 @@ export const SOURCE_LABEL: Record<BuiltinSource, string> = {
   ashby: 'Ashby',
 };
 
+/** Display name of a source: `tg:<name>` → `t.me/<name>`, fixed sources by their label. */
+export function sourceLabel(code: string): string {
+  if (code.startsWith('tg:')) return `t.me/${code.slice(3)}`;
+  return SOURCE_LABEL[code as BuiltinSource] ?? code;
+}
+
 export interface NormalizedJob {
   source: SourceCode;
   /** Unique within source; ATS: `${slug}:${id}` */

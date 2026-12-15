@@ -9,6 +9,7 @@ import {
 } from './telegram.ts';
 import { dueDigestSlot, instantMode, isQuiet, localHM } from './schedule.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
+import { sourceLabel } from './types.ts';
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 
@@ -183,4 +184,18 @@ Deno.test('instant alerts turned off hand strong matches to the digest instead o
   assertEquals(instantMode(night, DEFAULT_SETTINGS), 'hold');
   assertEquals(instantMode(day, { ...DEFAULT_SETTINGS, instant: false }), 'drop');
   assertEquals(instantMode(night, { ...DEFAULT_SETTINGS, instant: false }), 'drop');
+});
+
+Deno.test('a channel source is named t.me/<channel> and links the post', () => {
+  const m = formatJob(
+    job({ sources: [{ source: 'tg:ux_jobs', listing_url: 'https://t.me/ux_jobs/657' }] }),
+    NOW,
+  );
+  assert(m.text.includes('<a href="https://t.me/ux_jobs/657">t.me/ux_jobs</a>'), m.text);
+});
+
+Deno.test('sourceLabel names channels and fixed sources', () => {
+  assertEquals(sourceLabel('tg:designhunters'), 't.me/designhunters');
+  assertEquals(sourceLabel('remoteok'), 'Remote OK');
+  assertEquals(sourceLabel('somethingnew'), 'somethingnew');
 });

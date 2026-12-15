@@ -1,4 +1,4 @@
-import { type BuiltinSource, SOURCE_LABEL, type SourceCode } from './types.ts';
+import { type SourceCode, sourceLabel } from './types.ts';
 
 export interface JobForMessage {
   id: number;
@@ -24,7 +24,7 @@ export function relativeTime(iso: string, now: Date): string {
 }
 
 const link = (url: string, text: string) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
-const label = (s: SourceCode) => SOURCE_LABEL[s as BuiltinSource] ?? s;
+const label = (s: SourceCode) => sourceLabel(s);
 /** Every source by name, each linked to its own listing (aggregator terms ask for attribution and a link back). */
 const sourceLinks = (j: JobForMessage) =>
   j.sources.map((s) => link(s.listing_url, label(s.source))).join(', ');
