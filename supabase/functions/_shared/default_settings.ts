@@ -83,4 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quietStart: '23:00',
   quietEnd: '09:00',
   paused: false,
+  searchRoles: ['product designer', 'ux/ui designer', 'senior product designer'],
+  instant: true,
+  miniAppUrl: '',
 };

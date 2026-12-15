@@ -75,4 +75,10 @@ export interface Settings {
   quietStart: string;
   quietEnd: string;
   paused: boolean;
+  /** Roles used by the Mini App search-link builder. */
+  searchRoles: string[];
+  /** Send strong matches right away; when off they wait for the digest. */
+  instant: boolean;
+  /** Public URL of the Mini App; empty until it is deployed. */
+  miniAppUrl: string;
 }

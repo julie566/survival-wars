@@ -18,7 +18,7 @@ export async function handleNotify(req: Request): Promise<Response> {
     if (s.paused) return json({ paused: true });
     const now = new Date();
 
-    const instant = isQuiet(now, s) ? 0 : await sendPendingInstant(db, now);
+    const instant = isQuiet(now, s) || s.instant === false ? 0 : await sendPendingInstant(db, now);
 
     let digest: number | null = null;
     const slot = dueDigestSlot(now, s);
