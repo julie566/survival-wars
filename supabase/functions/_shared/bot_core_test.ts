@@ -1,5 +1,13 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { type BotDeps, handleUpdate, START_TEXT } from './bot_core.ts';
+import {
+  BOT_COMMANDS,
+  BOT_DESCRIPTION,
+  BOT_SHORT_DESCRIPTION,
+  type BotDeps,
+  coverUrl,
+  handleUpdate,
+  START_TEXT,
+} from './bot_core.ts';
 
 function fake(digestCount = 0, appUrl = '') {
   const calls: [string, any][] = [];
@@ -44,16 +52,35 @@ Deno.test('/start explains the bot', async () => {
   assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: START_TEXT }]]);
 });
 
-Deno.test('start text names Survival Wars', () => {
-  assertEquals(START_TEXT.startsWith('Survival Wars is running'), true);
+Deno.test('greeting is lowercase, dry and fits a photo caption', () => {
+  assertEquals(START_TEXT.startsWith('survival wars is on'), true);
+  assertEquals(START_TEXT, START_TEXT.toLowerCase());
+  assertEquals(START_TEXT.includes('·'), false);
+  assertEquals(START_TEXT.length <= 1024, true);
 });
 
-Deno.test('/start offers the app once it is deployed', async () => {
+Deno.test('bot profile texts are lowercase and within Telegram limits', () => {
+  assertEquals(BOT_DESCRIPTION.length <= 512, true);
+  assertEquals(BOT_SHORT_DESCRIPTION.length <= 120, true);
+  for (const s of [BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, ...BOT_COMMANDS.map((c) => c.description)]) {
+    assertEquals(s, s.toLowerCase());
+  }
+  assertEquals(BOT_COMMANDS.map((c) => c.command), ['digest', 'pause', 'resume']);
+});
+
+Deno.test('the cover lives next to the app', () => {
+  assertEquals(coverUrl('https://sw.example.app'), 'https://sw.example.app/cover.png');
+  assertEquals(coverUrl('https://sw.example.app/'), 'https://sw.example.app/cover.png');
+  assertEquals(coverUrl(''), '');
+});
+
+Deno.test('/start sends the cover with the greeting once the app is deployed', async () => {
   const f = fake(0, 'https://sw.example.app');
   await handleUpdate(msg('/start'), f.d);
-  assertEquals(f.calls, [['sendMessage', {
+  assertEquals(f.calls, [['sendPhoto', {
     chat_id: 111,
-    text: START_TEXT,
+    photo: 'https://sw.example.app/cover.png',
+    caption: START_TEXT,
     reply_markup: {
       inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
     },
@@ -65,14 +92,14 @@ Deno.test('/pause and /resume', async () => {
   await handleUpdate(msg('/pause'), f.d);
   await handleUpdate(msg('/resume@JobRadarBot'), f.d);
   assertEquals(f.paused, [true, false]);
-  assertEquals(f.calls.map((c) => c[1].text), ['Notifications paused.', 'Notifications resumed.']);
+  assertEquals(f.calls.map((c) => c[1].text), ['paused, enjoy the silence', 'back on watch']);
 });
 
 Deno.test('/digest with nothing new', async () => {
   const f = fake(0);
   await handleUpdate(msg('/digest'), f.d);
   assertEquals(f.digests(), 1);
-  assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: 'Nothing new.' }]]);
+  assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: 'nothing new, the market is thinking' }]]);
 });
 
 Deno.test('/digest with jobs sends no extra text', async () => {

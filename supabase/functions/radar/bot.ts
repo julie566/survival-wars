@@ -1,5 +1,11 @@
 import { errorText, internalSecret, verifySecret } from '../_shared/auth.ts';
-import { type BotDeps, handleUpdate } from '../_shared/bot_core.ts';
+import {
+  BOT_COMMANDS,
+  BOT_DESCRIPTION,
+  BOT_SHORT_DESCRIPTION,
+  type BotDeps,
+  handleUpdate,
+} from '../_shared/bot_core.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import { sendDigest } from '../_shared/digest.ts';
 import { tg } from '../_shared/telegram.ts';
@@ -44,13 +50,7 @@ async function setup(): Promise<unknown> {
     allowed_updates: ['message', 'callback_query'],
     drop_pending_updates: true,
   });
-  await tg('setMyCommands', {
-    commands: [
-      { command: 'digest', description: 'Send a digest now' },
-      { command: 'pause', description: 'Pause notifications' },
-      { command: 'resume', description: 'Resume notifications' },
-    ],
-  });
+  await tg('setMyCommands', { commands: BOT_COMMANDS });
   const appUrl = (await loadSettings(adminClient())).miniAppUrl;
   const userId = Deno.env.get('ALLOWED_TELEGRAM_USER_ID');
   if (appUrl && userId) {
@@ -66,7 +66,15 @@ async function setup(): Promise<unknown> {
   } catch (e) {
     name = `not changed: ${errorText(e)}`;
   }
-  return { webhook: url, menuButton: Boolean(appUrl && userId), name };
+  // Profile texts are cosmetic: a refusal is reported, never fatal.
+  let profile = 'set';
+  try {
+    await tg('setMyDescription', { description: BOT_DESCRIPTION });
+    await tg('setMyShortDescription', { short_description: BOT_SHORT_DESCRIPTION });
+  } catch (e) {
+    profile = `not changed: ${errorText(e)}`;
+  }
+  return { webhook: url, menuButton: Boolean(appUrl && userId), name, profile };
 }
 
 export async function handleBot(req: Request): Promise<Response> {
