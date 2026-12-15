@@ -1,5 +1,5 @@
 import { errorText, internalSecret, verifySecret } from '../_shared/auth.ts';
-import { collectAggregator, collectAts, type CollectDeps } from '../_shared/collect_core.ts';
+import { collectAggregator, collectAts, collectChannels, type CollectDeps } from '../_shared/collect_core.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import type { AggregatorCode } from '../_shared/types.ts';
 
@@ -70,6 +70,26 @@ function realDeps(): CollectDeps {
         .eq('id', id);
       if (error) throw error;
     },
+    async enabledChannels() {
+      const { data, error } = await db
+        .from('channels')
+        .select('id, username, last_ok_at')
+        .eq('enabled', true)
+        .order('id');
+      if (error) throw error;
+      return data ?? [];
+    },
+    async saveChannelRun(id, status) {
+      const { error } = await db
+        .from('channels')
+        .update({
+          last_checked_at: new Date().toISOString(),
+          last_status: status,
+          ...(status === 'ok' ? { last_ok_at: new Date().toISOString() } : {}),
+        })
+        .eq('id', id);
+      if (error) throw error;
+    },
     now: () => new Date(),
   };
 }
@@ -87,6 +107,7 @@ export async function handleCollect(req: Request): Promise<Response> {
   const source = String(body?.source ?? '');
   try {
     if (source === 'ats') return json(await collectAts(realDeps()));
+    if (source === 'telegram') return json(await collectChannels(realDeps()));
     if ((AGGREGATOR_CODES as string[]).includes(source)) {
       return json(await collectAggregator(source as AggregatorCode, realDeps()));
     }

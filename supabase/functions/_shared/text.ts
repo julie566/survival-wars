@@ -52,7 +52,7 @@ export function htmlToText(html: string): string {
     .replace(/<[^>]+>/g, ' ');
   return decodeEntities(stripped)
     .split('\n')
-    .map((line) => line.replace(/[ \t ]+/g, ' ').trim())
+    .map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim())
     .filter(Boolean)
     .join('\n');
 }

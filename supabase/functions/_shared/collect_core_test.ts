@@ -1,5 +1,12 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { collectAggregator, collectAts, type CollectDeps, toRow, urlKey } from './collect_core.ts';
+import {
+  collectAggregator,
+  collectAts,
+  collectChannels,
+  type CollectDeps,
+  toRow,
+  urlKey,
+} from './collect_core.ts';
 import { verifySecret } from './auth.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
 import type { NormalizedJob } from './types.ts';
@@ -12,11 +19,13 @@ function fakeDeps(opts: {
   routes: Record<string, () => { status: number; body: string }>;
   lastOkAt?: string | null;
   companies?: Company[];
+  channels?: { id: number; username: string; last_ok_at: string | null }[];
 }) {
   const ingested: Record<string, unknown>[] = [];
   const fetched: string[] = [];
   const sourceRuns: [string, string, number][] = [];
   const companyRuns: [number, string][] = [];
+  const channelRuns: [number, string][] = [];
   const deps: CollectDeps = {
     fetchText(url) {
       fetched.push(url);
@@ -41,9 +50,14 @@ function fakeDeps(opts: {
       companyRuns.push([id, status]);
       return Promise.resolve();
     },
+    enabledChannels: () => Promise.resolve(opts.channels ?? []),
+    saveChannelRun(id, status) {
+      channelRuns.push([id, status]);
+      return Promise.resolve();
+    },
     now: () => new Date('2026-12-15T12:00:00Z'),
   };
-  return { deps, ingested, fetched, sourceRuns, companyRuns };
+  return { deps, ingested, fetched, sourceRuns, companyRuns, channelRuns };
 }
 
 const REMOTEOK = 'https://remoteok.com/api?tag=design';
@@ -254,4 +268,67 @@ Deno.test('jobs without a company never share a title key', () => {
   const b = toRow({ ...base, externalId: '2', listingUrl: 'https://remotive.com/2' }, ev, true).title_key;
   assert(a !== b);
   assertEquals(toRow({ ...base, company: 'Acme' }, ev, true).title_key, 'acme|product designer');
+});
+
+const TG = (name: string) => `https://t.me/s/${name}`;
+const page = (name: string) => () => ({ status: 200, body: fx(`tg_${name}.html`) });
+
+Deno.test('first run of a channel ingests silently', async () => {
+  const f = fakeDeps({
+    channels: [{ id: 1, username: 'ux_jobs', last_ok_at: null }],
+    routes: { [TG('ux_jobs')]: page('ux_jobs') },
+  });
+  const r = await collectChannels(f.deps);
+  assertEquals(r.channels, 1);
+  assert(f.ingested.length > 0);
+  assert(f.ingested.every((row) => row.allow_notify === false));
+  assertEquals(f.channelRuns, [[1, 'ok']]);
+});
+
+Deno.test('later channel runs may notify', async () => {
+  const f = fakeDeps({
+    channels: [{ id: 1, username: 'ux_jobs', last_ok_at: '2026-12-15T10:00:00Z' }],
+    routes: { [TG('ux_jobs')]: page('ux_jobs') },
+  });
+  await collectChannels(f.deps);
+  assert(f.ingested.every((row) => row.allow_notify === true));
+});
+
+Deno.test('a channel that is not public is recorded and the next one still runs', async () => {
+  const f = fakeDeps({
+    channels: [
+      { id: 1, username: 'gone_channel', last_ok_at: null },
+      { id: 2, username: 'ux_jobs', last_ok_at: null },
+    ],
+    routes: { [TG('gone_channel')]: page('not_public'), [TG('ux_jobs')]: page('ux_jobs') },
+  });
+  await collectChannels(f.deps);
+  assertEquals(f.channelRuns, [[1, 'parse_error'], [2, 'ok']]);
+  assert(f.ingested.some((row) => row.source === 'tg:ux_jobs'));
+});
+
+Deno.test('channel posts with no design words are not stored', async () => {
+  const f = fakeDeps({
+    channels: [{ id: 3, username: 'remoteit', last_ok_at: null }],
+    routes: { [TG('remoteit')]: page('remoteit') },
+  });
+  await collectChannels(f.deps);
+  for (const row of f.ingested) {
+    assert(/design|ux|ui|дизайн/i.test(`${row.title}\n${row.description}`), `stored ${row.title}`);
+  }
+  assert(!f.ingested.some((row) => row.title === 'FRONTEND DEVELOPER (REACT)'));
+});
+
+Deno.test('a channel post row carries source tg:<name> and the post link', async () => {
+  const f = fakeDeps({
+    channels: [{ id: 1, username: 'ux_jobs', last_ok_at: null }],
+    routes: { [TG('ux_jobs')]: page('ux_jobs') },
+  });
+  await collectChannels(f.deps);
+  const row = f.ingested.find((r) => r.external_id === 'ux_jobs/657');
+  assert(row, 'post 657 not stored');
+  assertEquals(row.source, 'tg:ux_jobs');
+  assertEquals(row.listing_url, 'https://t.me/ux_jobs/657');
+  assertEquals(row.status, 'passed');
+  assertEquals(row.title_key, 'elastic|product designer search');
 });

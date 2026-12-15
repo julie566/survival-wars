@@ -8,6 +8,7 @@ import {
   leverBoard,
 } from './sources/ats.ts';
 import type { SourceSpec } from './sources/common.ts';
+import { telegramChannel } from './sources/telegram.ts';
 import { canonicalUrl, containsPhrase, normCompany, titleKey } from './text.ts';
 import type { AggregatorCode, AtsCode, Evaluation, NormalizedJob, Settings, SourceCode } from './types.ts';
 
@@ -30,6 +31,9 @@ export interface CollectDeps {
     }[]
   >;
   saveCompanyRun(id: number, status: string): Promise<void>;
+  /** Enabled Telegram channels; last_ok_at null = never read successfully (that run is silent). */
+  enabledChannels(): Promise<{ id: number; username: string; last_ok_at: string | null }[]>;
+  saveChannelRun(id: number, status: string): Promise<void>;
   now(): Date;
 }
 
@@ -171,4 +175,36 @@ export async function collectAts(
     }
   }
   return { companies: companies.length, fresh };
+}
+
+/** Any form of design / designer / UX / UI, in English or Russian, as a whole word. */
+const DESIGN_WORD = /(?<![\p{L}\p{N}])(design\p{L}*|ux|ui|дизайн\p{L}*)(?![\p{L}\p{N}])/iu;
+
+/**
+ * Every enabled channel in one run. Posts are kept when the title is a role or the text talks about
+ * design (so a near-miss stays auditable as a rejected row); everything else is not stored.
+ */
+export async function collectChannels(d: CollectDeps): Promise<{ channels: number; fresh: number }> {
+  const settings = await d.loadSettings();
+  const channels = await d.enabledChannels();
+  let fresh = 0;
+  for (const c of channels) {
+    try {
+      const spec = telegramChannel(c.username);
+      const jobs = await fetchAndParse(spec, spec.url, d);
+      const allowNotify = c.last_ok_at !== null;
+      for (const job of jobs) {
+        if (!roleMatches(job.title, settings) && !DESIGN_WORD.test(`${job.title}\n${job.description}`)) {
+          continue;
+        }
+        if (await d.isSeen(job.source, job.externalId)) continue;
+        const res = await d.ingest(toRow(job, evaluate(job, settings, d.now()), allowNotify));
+        if (!res.seen) fresh++;
+      }
+      await d.saveChannelRun(c.id, 'ok');
+    } catch (e) {
+      await d.saveChannelRun(c.id, statusOf(e));
+    }
+  }
+  return { channels: channels.length, fresh };
 }
