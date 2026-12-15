@@ -40,7 +40,9 @@ export async function verifyInitData(
     .map(([k, v]) => `${k}=${v}`)
     .join('\n');
   const secret = await hmac(enc.encode('WebAppData'), botToken);
-  if (!sameText(toHex(await hmac(secret, check)), hash.toLowerCase())) return { ok: false, reason: 'bad_hash' };
+  if (!sameText(toHex(await hmac(secret, check)), hash.toLowerCase())) {
+    return { ok: false, reason: 'bad_hash' };
+  }
 
   const authDate = Number(params.get('auth_date'));
   if (!Number.isFinite(authDate) || now.getTime() / 1000 - authDate > maxAgeSec) {

@@ -2,7 +2,10 @@ import { assertEquals } from 'jsr:@std/assert@1';
 import { parseBoardUrl } from './company_url.ts';
 
 Deno.test('greenhouse board and job links', () => {
-  assertEquals(parseBoardUrl('https://boards.greenhouse.io/airtable'), { ats: 'greenhouse', slug: 'airtable' });
+  assertEquals(parseBoardUrl('https://boards.greenhouse.io/airtable'), {
+    ats: 'greenhouse',
+    slug: 'airtable',
+  });
   assertEquals(parseBoardUrl('https://job-boards.greenhouse.io/airtable/jobs/123'), {
     ats: 'greenhouse',
     slug: 'airtable',
