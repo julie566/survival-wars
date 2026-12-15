@@ -120,11 +120,11 @@ Deno.test('Hide button stores the action and updates the message', async () => {
   }, f.d);
   assertEquals(f.actions, [[42, 'hidden']]);
   assertEquals(f.calls, [
-    ['answerCallbackQuery', { callback_query_id: 'cb1', text: 'Hidden' }],
+    ['answerCallbackQuery', { callback_query_id: 'cb1', text: 'hidden, it never happened' }],
     ['editMessageReplyMarkup', {
       chat_id: 111,
       message_id: 7,
-      reply_markup: { inline_keyboard: [[{ text: 'Hidden', callback_data: 'noop' }]] },
+      reply_markup: { inline_keyboard: [[{ text: 'hidden', callback_data: 'noop' }]] },
     }],
   ]);
 });
@@ -140,7 +140,7 @@ Deno.test('Save button', async () => {
     },
   }, f.d);
   assertEquals(f.actions, [[5, 'saved']]);
-  assertEquals(f.calls[0], ['answerCallbackQuery', { callback_query_id: 'cb2', text: 'Saved' }]);
+  assertEquals(f.calls[0], ['answerCallbackQuery', { callback_query_id: 'cb2', text: 'saved, find it in the app' }]);
 });
 
 Deno.test('noop and malformed callbacks only answer', async () => {

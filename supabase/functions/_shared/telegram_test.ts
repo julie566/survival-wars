@@ -42,7 +42,7 @@ Deno.test('formatJob names and links every source', () => {
   assert(
     m.text.includes(
       '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
-        '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a> · published 2h ago',
+        '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a>, published 2 hours ago',
     ),
   );
 });
@@ -61,7 +61,7 @@ Deno.test('formatDigest names and links every source of a job', () => {
     1,
   );
   assert(text.includes(
-    '— Acme · <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+    ' at Acme, via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
       '<a href="https://remoteok.com/x">Remote OK</a>',
   ));
 });
@@ -105,38 +105,45 @@ Deno.test('formatJob exact layout and buttons', () => {
   assertEquals(
     m.text,
     '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
-      'Acme · Worldwide\n' +
-      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a> · published 2h ago',
+      'Acme, Worldwide\n' +
+      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, published 2 hours ago',
   );
   assertEquals(m.reply_markup, {
-    inline_keyboard: [[{ text: 'Save', callback_data: 'save:42' }, {
-      text: 'Hide',
+    inline_keyboard: [[{ text: 'save', callback_data: 'save:42' }, {
+      text: 'hide',
       callback_data: 'hide:42',
     }]],
   });
 });
 
+Deno.test('job messages carry no dot separators', () => {
+  assertEquals(formatJob(job(), NOW).text.includes('·'), false);
+  assertEquals(formatDigest([job()], NOW, 1).includes('·'), false);
+});
+
 Deno.test('formatJob without location', () => {
-  assert(formatJob(job({ location: '' }), NOW).text.includes('Acme · Location not specified'));
+  assert(formatJob(job({ location: '' }), NOW).text.includes('Acme, location not set'));
 });
 
 Deno.test('relativeTime', () => {
   assertEquals(relativeTime('2026-12-15T11:59:40Z', NOW), 'just now');
-  assertEquals(relativeTime('2026-12-15T11:35:00Z', NOW), '25m ago');
-  assertEquals(relativeTime('2026-12-15T10:00:00Z', NOW), '2h ago');
-  assertEquals(relativeTime('2026-12-12T12:00:00Z', NOW), '3d ago');
+  assertEquals(relativeTime('2026-12-15T11:35:00Z', NOW), '25 min ago');
+  assertEquals(relativeTime('2026-12-15T11:00:00Z', NOW), '1 hour ago');
+  assertEquals(relativeTime('2026-12-15T10:00:00Z', NOW), '2 hours ago');
+  assertEquals(relativeTime('2026-12-14T11:00:00Z', NOW), '1 day ago');
+  assertEquals(relativeTime('2026-12-12T12:00:00Z', NOW), '3 days ago');
 });
 
 Deno.test('formatDigest caps at 15 lines', () => {
   const jobs = Array.from({ length: 17 }, (_, i) => job({ id: i, title: `Designer ${i}` }));
   const text = formatDigest(jobs, NOW, 17);
-  assert(text.startsWith('<b>17 new jobs</b>'));
+  assert(text.startsWith('<b>17 new jobs, filtered and judged</b>'));
   assertEquals(text.split('\n').filter((l) => l.startsWith('• ')).length, 15);
-  assert(text.endsWith('and 2 more'));
+  assert(text.endsWith('and 2 more in the app'));
 });
 
 Deno.test('formatDigest single job wording', () => {
-  assert(formatDigest([job()], NOW, 1).startsWith('<b>1 new job</b>'));
+  assert(formatDigest([job()], NOW, 1).startsWith('<b>1 new job, filtered and judged</b>'));
 });
 
 Deno.test('localHM in Tbilisi', () => {

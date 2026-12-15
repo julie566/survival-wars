@@ -16,10 +16,11 @@ export function escapeHtml(s: string): string {
 export function relativeTime(iso: string, now: Date): string {
   const min = Math.floor((now.getTime() - Date.parse(iso)) / 60_000);
   if (!Number.isFinite(min) || min < 1) return 'just now';
-  if (min < 60) return `${min}m ago`;
+  if (min < 60) return `${min} min ago`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return h === 1 ? '1 hour ago' : `${h} hours ago`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 
 const link = (url: string, text: string) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
@@ -32,14 +33,14 @@ export function formatJob(j: JobForMessage, now: Date): { text: string; reply_ma
   const url = j.sources[0]?.listing_url ?? '';
   const text = [
     `<b>${link(url, j.title)}</b>`,
-    `${escapeHtml(j.company)} · ${escapeHtml(j.location || 'Location not specified')}`,
-    `${sourceLinks(j)} · published ${relativeTime(j.published_at, now)}`,
+    `${escapeHtml(j.company)}, ${escapeHtml(j.location || 'location not set')}`,
+    `${sourceLinks(j)}, published ${relativeTime(j.published_at, now)}`,
   ].join('\n');
   return {
     text,
     reply_markup: {
-      inline_keyboard: [[{ text: 'Save', callback_data: `save:${j.id}` }, {
-        text: 'Hide',
+      inline_keyboard: [[{ text: 'save', callback_data: `save:${j.id}` }, {
+        text: 'hide',
         callback_data: `hide:${j.id}`,
       }]],
     },
@@ -58,12 +59,14 @@ export const digestMarkup = appButton;
 export const DIGEST_LIMIT = 15;
 
 export function formatDigest(jobs: JobForMessage[], _now: Date, total: number): string {
-  const lines = [`<b>${total} new job${total === 1 ? '' : 's'}</b>`];
+  const lines = [`<b>${total} new job${total === 1 ? '' : 's'}, filtered and judged</b>`];
   for (const j of jobs.slice(0, DIGEST_LIMIT)) {
     const first = j.sources[0];
-    lines.push(`• ${link(first?.listing_url ?? '', j.title)} — ${escapeHtml(j.company)} · ${sourceLinks(j)}`);
+    lines.push(
+      `• ${link(first?.listing_url ?? '', j.title)} at ${escapeHtml(j.company)}, via ${sourceLinks(j)}`,
+    );
   }
-  if (total > DIGEST_LIMIT) lines.push(`and ${total - DIGEST_LIMIT} more`);
+  if (total > DIGEST_LIMIT) lines.push(`and ${total - DIGEST_LIMIT} more in the app`);
   return lines.join('\n');
 }
 

@@ -51,9 +51,9 @@ export function coverUrl(appUrl: string): string {
   return appUrl ? new URL('/cover.png', appUrl).href : '';
 }
 
-const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string }> = {
-  save: { state: 'saved', label: 'Saved' },
-  hide: { state: 'hidden', label: 'Hidden' },
+const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string; toast: string }> = {
+  save: { state: 'saved', label: 'saved', toast: 'saved, find it in the app' },
+  hide: { state: 'hidden', label: 'hidden', toast: 'hidden, it never happened' },
 };
 
 export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
@@ -69,7 +69,7 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
     }
     const action = ACTIONS[m[1]];
     await d.setAction(Number(m[2]), action.state);
-    await d.tg('answerCallbackQuery', { callback_query_id: cb.id, text: action.label });
+    await d.tg('answerCallbackQuery', { callback_query_id: cb.id, text: action.toast });
     if (cb.message) {
       await d.tg('editMessageReplyMarkup', {
         chat_id: cb.message.chat.id,
