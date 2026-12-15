@@ -243,7 +243,11 @@ Deno.test('channel on and off', async () => {
   assertEquals((await handleApi(req('PATCH', '/channels/3', { enabled: 'yes' }), d)).status, 400);
   assertEquals((await handleApi(req('PATCH', '/channels/404', { enabled: false }), d)).status, 404);
   assertEquals((await handleApi(req('PATCH', '/channels/abc', { enabled: false }), d)).status, 404);
-  assertEquals(calls.filter((c) => c[0] === 'setChannelEnabled'), [['setChannelEnabled', 3, true], ['setChannelEnabled', 404, false]]);
+  assertEquals(calls.filter((c) => c[0] === 'setChannelEnabled'), [['setChannelEnabled', 3, true], [
+    'setChannelEnabled',
+    404,
+    false,
+  ]]);
 });
 
 Deno.test('channels need auth', async () => {
