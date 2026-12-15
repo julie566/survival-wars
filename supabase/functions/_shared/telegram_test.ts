@@ -1,5 +1,12 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { formatDigest, formatJob, type JobForMessage, relativeTime, tgCall } from './telegram.ts';
+import {
+  digestMarkup,
+  formatDigest,
+  formatJob,
+  type JobForMessage,
+  relativeTime,
+  tgCall,
+} from './telegram.ts';
 import { dueDigestSlot, isQuiet, localHM } from './schedule.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
 
@@ -153,4 +160,11 @@ Deno.test('digest slot is due within 30 minutes after a digest time', () => {
 Deno.test('digest slot uses the local date', () => {
   const s = { ...DEFAULT_SETTINGS, digestTimes: ['00:10'] };
   assertEquals(dueDigestSlot(new Date('2026-12-15T20:15:00Z'), s), '2026-12-16T00:10');
+});
+
+Deno.test('digest gets an open-app button only when the app URL is known', () => {
+  assertEquals(digestMarkup(''), undefined);
+  assertEquals(digestMarkup('https://sw.example.app'), {
+    inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
+  });
 });

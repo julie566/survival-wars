@@ -28,6 +28,9 @@ function realDeps(): BotDeps {
     async sendDigestNow() {
       return sendDigest(db, await loadSettings(db), new Date());
     },
+    async appUrl() {
+      return (await loadSettings(db)).miniAppUrl;
+    },
     allowedUserId: Deno.env.get('ALLOWED_TELEGRAM_USER_ID') ?? '',
   };
 }
@@ -48,7 +51,16 @@ async function setup(): Promise<unknown> {
       { command: 'resume', description: 'Resume notifications' },
     ],
   });
-  return { webhook: url };
+  await tg('setMyName', { name: 'Survival Wars' });
+  const appUrl = (await loadSettings(adminClient())).miniAppUrl;
+  const userId = Deno.env.get('ALLOWED_TELEGRAM_USER_ID');
+  if (appUrl && userId) {
+    await tg('setChatMenuButton', {
+      chat_id: Number(userId),
+      menu_button: { type: 'web_app', text: 'open', web_app: { url: appUrl } },
+    });
+  }
+  return { webhook: url, menuButton: Boolean(appUrl && userId) };
 }
 
 export async function handleBot(req: Request): Promise<Response> {

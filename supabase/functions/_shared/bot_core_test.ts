@@ -1,7 +1,7 @@
 import { assertEquals } from 'jsr:@std/assert@1';
 import { type BotDeps, handleUpdate, START_TEXT } from './bot_core.ts';
 
-function fake(digestCount = 0) {
+function fake(digestCount = 0, appUrl = '') {
   const calls: [string, any][] = [];
   const paused: boolean[] = [];
   const actions: [number, string][] = [];
@@ -23,6 +23,7 @@ function fake(digestCount = 0) {
       digests++;
       return Promise.resolve(digestCount);
     },
+    appUrl: () => Promise.resolve(appUrl),
     allowedUserId: '111',
   };
   return { d, calls, paused, actions, digests: () => digests };
@@ -41,6 +42,22 @@ Deno.test('/start explains the bot', async () => {
   const f = fake();
   await handleUpdate(msg('/start'), f.d);
   assertEquals(f.calls, [['sendMessage', { chat_id: 111, text: START_TEXT }]]);
+});
+
+Deno.test('start text names Survival Wars', () => {
+  assertEquals(START_TEXT.startsWith('Survival Wars is running'), true);
+});
+
+Deno.test('/start offers the app once it is deployed', async () => {
+  const f = fake(0, 'https://sw.example.app');
+  await handleUpdate(msg('/start'), f.d);
+  assertEquals(f.calls, [['sendMessage', {
+    chat_id: 111,
+    text: START_TEXT,
+    reply_markup: {
+      inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
+    },
+  }]]);
 });
 
 Deno.test('/pause and /resume', async () => {

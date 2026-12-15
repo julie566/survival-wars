@@ -1,13 +1,17 @@
+import { appButton } from './telegram.ts';
+
 export interface BotDeps {
   tg(method: string, payload: unknown): Promise<unknown>;
   setPaused(p: boolean): Promise<void>;
   setAction(jobId: number, state: 'saved' | 'hidden'): Promise<void>;
   sendDigestNow(): Promise<number>;
+  /** The Mini App URL from settings; empty until it is deployed. */
+  appUrl(): Promise<string>;
   allowedUserId: string;
 }
 
 export const START_TEXT =
-  'Job Radar is running. New matches arrive here; digests at 10:00 and 18:00 Tbilisi time. ' +
+  'Survival Wars is running. New matches arrive here; digests at 10:00 and 18:00 Tbilisi time. ' +
   'Commands: /pause, /resume, /digest.';
 
 const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string }> = {
@@ -46,9 +50,15 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
 
   switch (command) {
     case '/start':
-    case '/help':
-      await say(START_TEXT);
+    case '/help': {
+      const markup = appButton(await d.appUrl());
+      await d.tg('sendMessage', {
+        chat_id: chatId,
+        text: START_TEXT,
+        ...(markup ? { reply_markup: markup } : {}),
+      });
       return;
+    }
     case '/pause':
       await d.setPaused(true);
       await say('Notifications paused.');

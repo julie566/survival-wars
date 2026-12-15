@@ -46,6 +46,15 @@ export function formatJob(j: JobForMessage, now: Date): { text: string; reply_ma
   };
 }
 
+export const APP_BUTTON_TEXT = 'open survival wars';
+
+/** Inline button that opens the Mini App; undefined until the app has a URL. */
+export function appButton(appUrl: string) {
+  return appUrl ? { inline_keyboard: [[{ text: APP_BUTTON_TEXT, web_app: { url: appUrl } }]] } : undefined;
+}
+
+export const digestMarkup = appButton;
+
 export const DIGEST_LIMIT = 15;
 
 export function formatDigest(jobs: JobForMessage[], _now: Date, total: number): string {

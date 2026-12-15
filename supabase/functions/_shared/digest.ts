@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { errorText } from './auth.ts';
-import { formatDigest, formatJob, type JobForMessage, tg } from './telegram.ts';
+import { digestMarkup, formatDigest, formatJob, type JobForMessage, tg } from './telegram.ts';
 import type { Settings } from './types.ts';
 
 const chatId = () => {
@@ -10,7 +10,7 @@ const chatId = () => {
 };
 
 /** Sends one digest of all candidates and marks them notified. Returns the number of jobs sent. */
-export async function sendDigest(db: SupabaseClient, _s: Settings, now: Date): Promise<number> {
+export async function sendDigest(db: SupabaseClient, s: Settings, now: Date): Promise<number> {
   const { data, error } = await db.rpc('digest_candidates');
   if (error) throw error;
   const jobs = (data ?? []) as JobForMessage[];
@@ -19,6 +19,7 @@ export async function sendDigest(db: SupabaseClient, _s: Settings, now: Date): P
     chat_id: chatId(),
     text: formatDigest(jobs, now, jobs.length),
     parse_mode: 'HTML',
+    reply_markup: digestMarkup(s.miniAppUrl),
     link_preview_options: { is_disabled: true },
   });
   const rows = jobs.map((j) => ({ job_id: j.id, kind: 'digest', sent_at: now.toISOString() }));
