@@ -1,12 +1,11 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
 html,body{margin:0;width:640px;height:640px;overflow:hidden;background:#0e1014}svg{display:block}
 </style><script src="scene.js"></script></head><body>
 <svg id="s" width="640" height="640" viewBox="0 0 640 640"></svg>
 <script>
-let h=DEFS.replace('cx="500" cy="330" r="300"','cx="320" cy="520" r="420"');
-h+=`<rect width="640" height="640" fill="url(#glow)"/>`;
-const X=[];for(let x=-10;x<=650;x+=46)X.push(x);
-h+=flames(5,X,660,260,420,70,96);
-h+=`<g transform="translate(320 330) scale(2.6) translate(-490 -200)">${dog().replace(/<ellipse cx="490" cy="262"[^>]*\/>\s*<ellipse cx="490" cy="272"[^>]*\/>/,'')}</g>`;
+const X=[];for(let x=-20;x<=660;x+=76)X.push(x);
+let h=flames(5,X,640,230,330,130,170,4);
+h+=`<g transform="translate(320 300) scale(2.6) translate(-490 -200)">${dog().replace(/<ellipse cx="490" cy="262"[^>]*\/>\s*<path d="M468 252[^>]*\/>/,'')}</g>`;
 document.getElementById('s').innerHTML=h;
 </script></body></html>

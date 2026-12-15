@@ -4,28 +4,24 @@ html,body{margin:0;width:640px;height:360px;overflow:hidden;background:#0e1014}
 body{font-family:Inter;color:#f2f4f7;-webkit-font-smoothing:antialiased;position:relative}
 svg{position:absolute;left:0;top:0}
 .copy{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:300px}
-.kicker{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;background:#1d1610;border:1px solid #3d2b16;color:#f5c26b;font-size:13px;font-weight:550;margin-bottom:20px}
-.kicker i{width:7px;height:7px;border-radius:50%;background:#f5a04b;box-shadow:0 0 0 4px rgba(245,160,75,.16)}
 h1{margin:0;font-size:48px;line-height:1;font-weight:680;letter-spacing:-.035em}
 p{margin:14px 0 0;font-size:17px;line-height:1.4;color:#a7afba;font-weight:450}
 </style><script src="scene.js"></script></head><body>
 <svg id="s" width="640" height="360" viewBox="0 0 640 360"></svg>
 <div class="copy">
- <span class="kicker"><i></i>job market status: on fire</span>
  <h1>survival wars</h1>
  <p>i'm fine, i have coffee and a radar</p>
 </div>
 <script>
-const X=[];for(let x=350;x<=660;x+=24)X.push(x);
-let h=DEFS+`<rect width="640" height="360" fill="url(#glow)"/>`;
-h+=`<g transform="rotate(-5 560 120)"><rect x="530" y="92" width="72" height="52" rx="8" fill="#171a20" stroke="#2a2f38" stroke-width="2"/><rect x="540" y="104" width="38" height="6" rx="3" fill="#6b7380"/><rect x="540" y="116" width="52" height="5" rx="2.5" fill="#2c313b"/><rect x="540" y="126" width="28" height="5" rx="2.5" fill="#2c313b"/></g>`;
-h+=flames(11,X,330,90,190,34,52);
-h+=`<rect x="0" y="0" width="640" height="130" fill="url(#smoke)" opacity=".7"/>`;
-h+=`<g filter="url(#blur)" opacity=".85"><circle cx="440" cy="20" r="50" fill="#0a0b0f"/><circle cx="560" cy="10" r="70" fill="#0a0b0f"/><circle cx="630" cy="60" r="50" fill="#0a0b0f"/></g>`;
-h+=`<rect x="0" y="322" width="640" height="38" fill="#111317"/>`;
-h+=`<rect x="440" y="176" width="100" height="124" rx="24" fill="#1f232b"/>`;
+const X=[];for(let x=356;x<=670;x+=38)X.push(x);
+let h='';
+h+=`<path d="M400 40 q20 -30 50 -14 q22 -26 54 -6 q30 -20 54 6 q30 -8 40 20" ${L(2,DIM)}/>`;
+h+=`<path d="M470 70 q18 -20 42 -6 q24 -16 46 6" ${L(2,DIM)}/>`;
+h+=flames(11,X,326,110,200,62,84);
+h+=`<line x1="330" y1="326" x2="640" y2="326" ${L(2.4)}/>`;
+h+=`<path d="M440 300 V200 q0 -24 24 -24 h52 q24 0 24 24 V300" ${S()}/>`;
 h+=dog()+desk();
-h+=flames(23,[338,366,612,640],362,60,120,30,40);
-h+=`<rect width="640" height="360" fill="url(#fade)"/>`;
-document.getElementById('s').innerHTML=h.replace('</defs>','<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e1014"/><stop offset=".4" stop-color="#0e1014" stop-opacity=".92"/><stop offset=".62" stop-color="#0e1014" stop-opacity="0"/></linearGradient></defs>');
+h+=flames(23,[350,392,600,642],360,70,120,50,64);
+h+=`<defs><linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e1014"/><stop offset=".44" stop-color="#0e1014" stop-opacity=".95"/><stop offset=".62" stop-color="#0e1014" stop-opacity="0"/></linearGradient></defs><rect width="640" height="360" fill="url(#fade)"/>`;
+document.getElementById('s').innerHTML=h;
 </script></body></html>
