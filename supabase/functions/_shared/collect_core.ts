@@ -180,9 +180,13 @@ export async function collectAts(
 /** Any form of design / designer / UX / UI, in English or Russian, as a whole word. */
 const DESIGN_WORD = /(?<![\p{L}\p{N}])(design\p{L}*|ux|ui|дизайн\p{L}*)(?![\p{L}\p{N}])/iu;
 
+/** Course and webinar ads; checked on channel post titles only, since real posts may offer courses as a perk. */
+const AD_WORD =
+  /(?<![\p{L}\p{N}])(курс(?:а|е|ы|ов|ом)?|професси[яию]|скидк\p{L}*|вебинар\p{L}*|интенсив\p{L}*|промокод\p{L}*|courses?|webinars?|bootcamps?)(?![\p{L}\p{N}])/iu;
+
 /**
  * Every enabled channel in one run. Posts are kept when the title is a role or the text talks about
- * design (so a near-miss stays auditable as a rejected row); everything else is not stored.
+ * design (so a near-miss stays auditable as a rejected row); course ads and everything else are not stored.
  */
 export async function collectChannels(d: CollectDeps): Promise<{ channels: number; fresh: number }> {
   const settings = await d.loadSettings();
@@ -194,6 +198,7 @@ export async function collectChannels(d: CollectDeps): Promise<{ channels: numbe
       const jobs = await fetchAndParse(spec, spec.url, d);
       const allowNotify = c.last_ok_at !== null;
       for (const job of jobs) {
+        if (AD_WORD.test(job.title)) continue;
         if (!roleMatches(job.title, settings) && !DESIGN_WORD.test(`${job.title}\n${job.description}`)) {
           continue;
         }

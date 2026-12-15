@@ -35,6 +35,8 @@ export function Companies({ api, onBack, say, now }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const linkInput = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const formWasOpen = useRef(false);
 
   const load = () => {
     setFailed(false);
@@ -42,7 +44,10 @@ export function Companies({ api, onBack, say, now }: Props) {
   };
   useEffect(load, [api]);
   useEffect(() => {
+    // When the form closes (added or cancelled), focus goes back to "add" instead of the page body.
     if (adding) linkInput.current?.focus();
+    else if (formWasOpen.current) addButton.current?.focus();
+    formWasOpen.current = adding;
   }, [adding]);
 
   const toggle = async (c: Company, enabled: boolean) => {
@@ -95,6 +100,7 @@ export function Companies({ api, onBack, say, now }: Props) {
         {!adding && (
           <button
             type='button'
+            ref={addButton}
             class='btn primary'
             style='height:48px'
             onClick={() => setAdding(true)}

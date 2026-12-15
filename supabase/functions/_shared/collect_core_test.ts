@@ -332,3 +332,23 @@ Deno.test('a channel post row carries source tg:<name> and the post link', async
   assertEquals(row.status, 'passed');
   assertEquals(row.title_key, 'elastic|product designer search');
 });
+
+Deno.test('course ads in a channel are not stored as jobs', async () => {
+  const body = `<div class="tgme_channel_info">` + [
+    'Курс «Продуктовый дизайнер» со скидкой 50%',
+    'Профессия UX/UI-дизайнер: обучение с нуля',
+    'Бесплатный вебинар для продуктовых дизайнеров',
+    'UX Design course for beginners',
+    'Продуктовый дизайнер — Acme<br/>Удалённо<br/>Оплата курсов английского',
+  ].map((text, i) =>
+    `<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="ads_chan/${i + 1}">` +
+    `<div class="tgme_widget_message_text js-message_text" dir="auto">${text}</div>` +
+    `<time datetime="2026-12-14T09:00:00+00:00"></time></div></div>`
+  ).join('');
+  const f = fakeDeps({
+    channels: [{ id: 5, username: 'ads_chan', last_ok_at: null }],
+    routes: { [TG('ads_chan')]: () => ({ status: 200, body }) },
+  });
+  await collectChannels(f.deps);
+  assertEquals(f.ingested.map((r) => r.external_id), ['ads_chan/5']);
+});

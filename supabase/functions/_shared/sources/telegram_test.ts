@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertThrows } from 'jsr:@std/assert@1';
 import type { NormalizedJob } from '../types.ts';
-import { parseChannelInput, parseChannelPage, telegramChannel } from './telegram.ts';
+import { parseChannelInput, parseChannelPage, readHead, telegramChannel } from './telegram.ts';
 
 const fx = (name: string) => Deno.readTextFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const page = (name: string) => parseChannelPage(fx(`tg_${name}.html`), name);
@@ -123,4 +123,50 @@ Deno.test('a "Компания:" line gives the company without its label', () =
   const j = page('uxjob').find((x) => x.title.startsWith('Team Lead в маркетинговую команду дизайна'));
   assert(j, 'post missing');
   assertEquals(j.company, 'Fundraise Up');
+});
+
+/** One fake t.me/s page with the given post texts (HTML), numbered from 1. */
+const fakePage = (name: string, posts: string[]) =>
+  `<div class="tgme_channel_info">` +
+  posts.map((html, i) =>
+    `<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="${name}/${
+      i + 1
+    }"><div class="tgme_widget_message_text js-message_text" dir="auto">${html}</div>` +
+    `<a class="tgme_widget_message_date" href="https://t.me/${name}/${
+      i + 1
+    }"><time datetime="2026-12-14T09:00:00+00:00"></time></a></div></div>`
+  ).join('');
+
+Deno.test('a post that opens with a greeting takes its title from the role sentence', () => {
+  const jobs = page('uxjob');
+  assertEquals(post(jobs, 'uxjob/101').title, 'UX/ UI-дизайнер в команду развития клиентских сервисов');
+  assertEquals(post(jobs, 'uxjob/99').title, 'На данный момент ищем UX/UI-дизайнера');
+});
+
+Deno.test('an article that mentions designers keeps its own first line as the title', () => {
+  assertEquals(post(page('uxjob'), 'uxjob/93').title, 'Ура! Прилетели кружочки от наших спикеров');
+  assertEquals(
+    post(page('designer_ru'), 'designer_ru/709').title.startsWith('Для всех, кто ищет работу'),
+    true,
+  );
+});
+
+Deno.test('a first line of hashtags only is skipped', () => {
+  const [j] = parseChannelPage(
+    fakePage('some_jobs', ['#вакансия #дизайн<br/>Product Designer — Acme<br/>Remote']),
+    'some_jobs',
+  );
+  assertEquals([j.title, j.company], ['Product Designer', 'Acme']);
+});
+
+Deno.test('"title — remote" or "title — senior" is not read as a company', () => {
+  assertEquals(readHead(['Продуктовый дизайнер — удалённо']), {
+    title: 'Продуктовый дизайнер',
+    company: '',
+    location: 'удалённо',
+  });
+  assertEquals(readHead(['Product Designer — Remote']).company, '');
+  assertEquals(readHead(['Product Designer — Senior']).company, '');
+  assertEquals(readHead(['Product Designer — от 3000$']).company, '');
+  assertEquals(readHead(['Product Designer — Linear']).company, 'Linear');
 });

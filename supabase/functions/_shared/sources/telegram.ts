@@ -56,7 +56,7 @@ function pickApplyUrl(hrefs: string[]): string | undefined {
 }
 
 const LOCATION_WORD =
-  /^(remote|fully remote|remote global|worldwide|anywhere|hybrid|on-?site|office|удал[её]нно|удал[её]нка|гибрид|офис)\b/i;
+  /^(remote|fully remote|remote global|worldwide|anywhere|hybrid|on-?site|office|удал[её]нно|удал[её]нка|гибрид|офис)(?![\p{L}\p{N}])/iu;
 const LOCATION_LABEL =
   /^(?:📍|локация\s*[:—–-]|location\s*[:—–-]|формат(?: работы)?\s*[:—–-]|format\s*[:—–-])\s*/i;
 
@@ -89,14 +89,77 @@ interface Head {
   location: string;
 }
 
+const B = '(?![\\p{L}\\p{N}])';
+/** An opening greeting or announcement with no role in it: "Всем привет.", "Держите свежую вакансию!". */
+const GREETING = new RegExp(
+  `^(?:всем привет|привет(?:ствуем)?|здравствуйте|добрый (?:день|вечер)|доброе утро|hi(?: all| everyone| there)?|hello|hey|` +
+    `держите[^.!?\\n]{0,30}|(?:свежая|новая|горячая) ваканси[яи]|new (?:job|vacancy|role))${B}[\\s.!?:,)]*`,
+  'iu',
+);
+/** A label in front of the role: "Вакансия: UX/UI-дизайнер". */
+const ROLE_LABEL = /^(?:ваканси[яи]|позиция|должность|vacancy|position)\s*[:—–-]\s*/iu;
+/** Any design word; a head line without one is not the role, so the role is looked for further on. */
+const DESIGN_HINT = /(?<![\p{L}\p{N}])(design\p{L}*|дизайн\p{L}*|ux|ui)(?![\p{L}\p{N}])/iu;
+/** A role noun, the anchor of the sentence taken as the title. */
+const ROLE_NOUN = /(?<![\p{L}\p{N}])(дизайнер\p{L}*|designers?)(?![\p{L}\p{N}])/iu;
+/** What follows "Title —" when it is not a company: a level, a salary or a number. */
+const NOT_COMPANY =
+  /^(?:senior|middle|junior|lead|staff|principal|sr|jr|синьор|сеньор|мидл|джун\p{L}*|от|до|[$€₽£]|\d)(?![\p{L}])/iu;
+
+/** Lines with words only, the opening greeting and a "Vacancy:" label removed. */
+function headLines(lines: string[]): string[] {
+  const out = lines.filter((l) => /[\p{L}\p{N}]/u.test(stripTags(l)));
+  while (out.length) {
+    const first = out[0].replace(GREETING, '').replace(ROLE_LABEL, '').trim();
+    if (first) {
+      out[0] = first;
+      break;
+    }
+    out.shift();
+  }
+  return out;
+}
+
+/** A hiring verb; a sentence naming a designer becomes the title only with one, so articles keep their own. */
+const HIRING =
+  /(?<![\p{L}\p{N}])(ищем|ищет|ищу|нужен|нужна|требуется|ваканси\p{L}*|hiring|looking for)(?![\p{L}\p{N}])/iu;
+
+/** The first hiring sentence in the first lines that names a designer, cut after the role: "ищем UX/UI-дизайнера". */
+function roleSentence(lines: string[]): string {
+  for (const line of lines.slice(0, 8)) {
+    for (const s of stripTags(line).split(/(?<=[.!?…])\s+/u)) {
+      const m = ROLE_NOUN.exec(s);
+      if (!m || !HIRING.test(s)) continue;
+      const end = m.index + m[0].length;
+      const cut = /,|;|\s(?:для|for|to|в команд\p{L}*)\s/iu.exec(s.slice(end));
+      return tidyTitle(cut ? s.slice(0, end + cut.index) : s);
+    }
+  }
+  return '';
+}
+
 /** Title, company and location from the first lines of a post. */
-export function readHead(lines: string[]): Head {
+export function readHead(raw: string[]): Head {
+  const lines = headLines(raw);
+  const head = readShape(lines);
+  if (!DESIGN_HINT.test(head.title)) head.title = roleSentence(lines) || head.title;
+  return head;
+}
+
+function readShape(lines: string[]): Head {
   const locIndex = lines.findIndex((l, i) => i <= 3 && LOCATION_LABEL.test(l));
   let location = locIndex >= 0 ? stripTags(lines[locIndex].replace(LOCATION_LABEL, '')) : '';
   const first = lines[0] ?? '';
 
   const dash = /^(.{3,100}?)\s*[—–]\s+(.+)$/u.exec(stripTags(first));
-  if (dash && short(dash[2])) return { title: tidyTitle(dash[1]), company: cleanTitle(dash[2]), location };
+  if (dash && short(dash[2])) {
+    const second = cleanTitle(dash[2]);
+    if (LOCATION_WORD.test(second)) {
+      return { title: tidyTitle(dash[1]), company: '', location: location || second };
+    }
+    if (NOT_COMPANY.test(second)) return { title: tidyTitle(dash[1]), company: '', location };
+    return { title: tidyTitle(dash[1]), company: second, location };
+  }
 
   const at = /^(.{3,100}?)\s+в\s+(.{2,40}?):\s*https?:\/\//u.exec(first) ??
     /^(.{3,100}?)\s+at\s+([^,]{2,40})$/u.exec(stripTags(first));
