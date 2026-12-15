@@ -48,7 +48,7 @@ export const BOT_COMMANDS = [
 
 /** The cover image is served by the Mini App's host. */
 export function coverUrl(appUrl: string): string {
-  return appUrl ? new URL('/cover-line.png', appUrl).href : '';
+  return appUrl ? new URL('/cover-chair.png', appUrl).href : '';
 }
 
 const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string; toast: string }> = {

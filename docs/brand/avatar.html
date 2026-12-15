@@ -1,11 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
 html,body{margin:0;width:640px;height:640px;overflow:hidden;background:#0e1014}svg{display:block}
-</style><script src="scene.js"></script></head><body>
+</style><script src="chair.js"></script></head><body>
 <svg id="s" width="640" height="640" viewBox="0 0 640 640"></svg>
-<script>
-const X=[];for(let x=-20;x<=660;x+=76)X.push(x);
-let h=flames(5,X,640,230,330,130,170,4);
-h+=`<g transform="translate(320 300) scale(2.6) translate(-490 -200)">${dog().replace(/<ellipse cx="490" cy="262"[^>]*\/>\s*<path d="M468 252[^>]*\/>/,'')}</g>`;
-document.getElementById('s').innerHTML=h;
-</script></body></html>
+<script>document.getElementById('s').innerHTML=`<g transform="translate(338 330) scale(2.05) translate(-476 -222)">${dogOnChair()}</g>`;</script>
+</body></html>

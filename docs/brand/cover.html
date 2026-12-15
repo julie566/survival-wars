@@ -3,25 +3,11 @@
 html,body{margin:0;width:640px;height:360px;overflow:hidden;background:#0e1014}
 body{font-family:Inter;color:#f2f4f7;-webkit-font-smoothing:antialiased;position:relative}
 svg{position:absolute;left:0;top:0}
-.copy{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:300px}
+.copy{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:320px}
 h1{margin:0;font-size:48px;line-height:1;font-weight:680;letter-spacing:-.035em}
 p{margin:14px 0 0;font-size:17px;line-height:1.4;color:#a7afba;font-weight:450}
-</style><script src="scene.js"></script></head><body>
+</style><script src="chair.js"></script></head><body>
 <svg id="s" width="640" height="360" viewBox="0 0 640 360"></svg>
-<div class="copy">
- <h1>survival wars</h1>
- <p>i'm fine, i have coffee and a radar</p>
-</div>
-<script>
-const X=[];for(let x=356;x<=670;x+=38)X.push(x);
-let h='';
-h+=`<path d="M400 40 q20 -30 50 -14 q22 -26 54 -6 q30 -20 54 6 q30 -8 40 20" ${L(2,DIM)}/>`;
-h+=`<path d="M470 70 q18 -20 42 -6 q24 -16 46 6" ${L(2,DIM)}/>`;
-h+=flames(11,X,326,110,200,62,84);
-h+=`<line x1="330" y1="326" x2="640" y2="326" ${L(2.4)}/>`;
-h+=`<path d="M440 300 V200 q0 -24 24 -24 h52 q24 0 24 24 V300" ${S()}/>`;
-h+=dog()+desk();
-h+=flames(23,[350,392,600,642],360,70,120,50,64);
-h+=`<defs><linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e1014"/><stop offset=".44" stop-color="#0e1014" stop-opacity=".95"/><stop offset=".62" stop-color="#0e1014" stop-opacity="0"/></linearGradient></defs><rect width="640" height="360" fill="url(#fade)"/>`;
-document.getElementById('s').innerHTML=h;
-</script></body></html>
+<div class="copy"><h1>survival wars</h1><p>i'm fine, the job market is not</p></div>
+<script>document.getElementById('s').innerHTML=`<g transform="translate(40 0)">${dogOnChair()}</g>`;</script>
+</body></html>
