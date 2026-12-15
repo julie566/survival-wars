@@ -74,3 +74,31 @@ database and do not count as outside activity, but every job here calls the Edge
 through the public API gateway, which is real API traffic about 200 times a day. Watch the
 dashboard for an inactivity warning e-mail in the first weeks; if one ever arrives, add an external
 weekly ping (for example a GitHub Actions schedule) — a small separate change.
+
+## Mini App (stage 2)
+
+- **Code:** `web/` (Vite + Preact). Hosted on Vercel, project `survival-wars-web`, root directory `web`.
+  Every push to `main` on GitHub (`julie566/survival-wars`, private) redeploys it.
+- **Address:** https://survival-wars-web.vercel.app, stored in `settings.data.miniAppUrl`.
+- **Data:** the app calls the `api` edge function. It accepts only requests signed by Telegram for
+  `ALLOWED_TELEGRAM_USER_ID`; signatures older than a day are refused, and the app asks to reopen it from the bot.
+  The page holds no keys.
+- **Bot button:** after changing the address, re-run the bot setup so the menu button points to it:
+
+  ```sql
+  update settings set data = data || jsonb_build_object('miniAppUrl', 'https://<new address>') where id = 1;
+  select public.radar_call('bot');
+  -- then: select status_code, content from net._http_response order by id desc limit 1;
+  -- expect 200 and "menuButton": true
+  ```
+
+- **What you did in the app** (saved, hidden, applied):
+
+  ```sql
+  select a.state, a.updated_at, a.opened_at, j.title, j.company
+  from job_actions a join jobs j on j.id = a.job_id
+  order by a.updated_at desc limit 10;
+  ```
+
+- **Local preview:** `cd web && deno task dev`, then open http://localhost:5173. Outside Telegram the dev server
+  shows sample jobs; the published app never does.
