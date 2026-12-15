@@ -78,3 +78,15 @@ export function ageText(iso: string, now: Date): string {
   const d = Math.floor(h / 24);
   return d === 1 ? '1 day ago' : `${d} days ago`;
 }
+
+/** Calendar day in Tbilisi (UTC+4, no DST). */
+const tbilisiDay = (ms: number) => Math.floor((ms + 4 * 3600_000) / 86400_000);
+
+export function appliedText(iso: string | null | undefined, now: Date): string {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(t)) return 'applied';
+  const days = tbilisiDay(now.getTime()) - tbilisiDay(t);
+  if (days <= 0) return 'applied today';
+  if (days === 1) return 'applied yesterday';
+  return `applied ${days} days ago`;
+}

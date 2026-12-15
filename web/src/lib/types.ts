@@ -12,6 +12,8 @@ export interface FeedJob {
   first_seen_at: string;
   state: JobState;
   opened_at: string | null;
+  /** When the state last changed. */
+  acted_at?: string | null;
   sources: { source: string; listing_url: string }[];
 }
 

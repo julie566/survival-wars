@@ -1,5 +1,14 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { ageText, applyFilters, EMPTY_FILTERS, filterCount, isDefault, sourceGroup, triage } from './feed.ts';
+import {
+  ageText,
+  appliedText,
+  applyFilters,
+  EMPTY_FILTERS,
+  filterCount,
+  isDefault,
+  sourceGroup,
+  triage,
+} from './feed.ts';
 import { job, mockupJobs } from './fixtures.ts';
 
 Deno.test('triage sorts jobs into tabs and sections', () => {
@@ -57,4 +66,12 @@ Deno.test('age text', () => {
   assertEquals(ageText(ago(26 * 3600_000), now), '1 day ago');
   assertEquals(ageText(ago(12 * 86400_000), now), '12 days ago');
   assertEquals(ageText('garbage', now), '');
+});
+
+Deno.test('applied date text', () => {
+  const now = new Date('2026-12-15T12:00:00Z');
+  assertEquals(appliedText('2026-12-15T08:00:00Z', now), 'applied today');
+  assertEquals(appliedText('2026-12-14T08:00:00Z', now), 'applied yesterday');
+  assertEquals(appliedText('2026-12-10T08:00:00Z', now), 'applied 5 days ago');
+  assertEquals(appliedText(null, now), 'applied');
 });
