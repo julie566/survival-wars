@@ -1,40 +1,31 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
 html,body{margin:0;width:640px;height:360px;overflow:hidden;background:#0e1014}
-body{font-family:Inter;color:#f2f4f7;-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1;position:relative}
-.glow{position:absolute;right:-200px;top:-150px;width:620px;height:620px;border-radius:50%;
- background:radial-gradient(circle,rgba(138,180,255,.10),rgba(138,180,255,0) 62%)}
-svg{position:absolute;right:-120px;top:-70px}
-.copy{position:absolute;left:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:0}
-.kicker{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;
- background:#171a20;border:1px solid #2a2f38;color:#c3c9d2;font-size:13px;font-weight:500;margin-bottom:22px}
-.kicker i{width:7px;height:7px;border-radius:50%;background:#7fe0b4;box-shadow:0 0 0 4px rgba(127,224,180,.14)}
-h1{margin:0;font-size:52px;line-height:1;font-weight:680;letter-spacing:-.035em}
-p{margin:16px 0 0;font-size:17px;line-height:1.4;color:#a7afba;font-weight:450;max-width:360px}
-.pills{display:flex;gap:8px;margin-top:24px}
-.pills span{height:30px;padding:0 13px;display:inline-flex;align-items:center;border-radius:999px;background:#20242c;color:#dbe8ff;font-size:13px;font-weight:550}
-</style></head><body>
-<div class="glow"></div>
-<svg width="500" height="500" viewBox="-250 -250 500 500" aria-hidden="true">
- <defs>
-  <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8ab4ff" stop-opacity="0"/><stop offset="1" stop-color="#8ab4ff" stop-opacity=".30"/></linearGradient>
- </defs>
- <g fill="none" stroke="#232831" stroke-width="1.5">
-  <circle r="60"/><circle r="120"/><circle r="180"/><circle r="240"/>
-  <line x1="-240" y1="0" x2="240" y2="0"/><line x1="0" y1="-240" x2="0" y2="240"/>
- </g>
- <path d="M0 0 L240 0 A240 240 0 0 0 169.7 -169.7 Z" fill="url(#sw)" transform="rotate(12)"/>
- <line x1="0" y1="0" x2="240" y2="0" stroke="#8ab4ff" stroke-opacity=".8" stroke-width="2" transform="rotate(12)"/>
- <circle r="5" fill="#8ab4ff"/>
- <g fill="#6b7380"><circle cx="-60" cy="-150" r="5"/><circle cx="60" cy="150" r="5"/><circle cx="-40" cy="200" r="4"/><circle cx="150" cy="96" r="4"/></g>
- <circle cx="-20" cy="120" r="6" fill="#f5c26b"/>
- <circle cx="96" cy="-40" r="16" fill="#7fe0b4" fill-opacity=".16"/>
- <circle cx="96" cy="-40" r="7" fill="#7fe0b4"/>
-</svg>
+body{font-family:Inter;color:#f2f4f7;-webkit-font-smoothing:antialiased;position:relative}
+svg{position:absolute;left:0;top:0}
+.copy{position:absolute;left:40px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:300px}
+.kicker{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;background:#1d1610;border:1px solid #3d2b16;color:#f5c26b;font-size:13px;font-weight:550;margin-bottom:20px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:#f5a04b;box-shadow:0 0 0 4px rgba(245,160,75,.16)}
+h1{margin:0;font-size:48px;line-height:1;font-weight:680;letter-spacing:-.035em}
+p{margin:14px 0 0;font-size:17px;line-height:1.4;color:#a7afba;font-weight:450}
+</style><script src="scene.js"></script></head><body>
+<svg id="s" width="640" height="360" viewBox="0 0 640 360"></svg>
 <div class="copy">
- <span class="kicker"><i></i>1 strong match nearby</span>
+ <span class="kicker"><i></i>job market status: on fire</span>
  <h1>survival wars</h1>
- <p>i read job boards so you don't have to</p>
- <div class="pills"><span>remote</span><span>open to georgia</span><span>b2b</span></div>
+ <p>i'm fine, i have coffee and a radar</p>
 </div>
-</body></html>
+<script>
+const X=[];for(let x=350;x<=660;x+=24)X.push(x);
+let h=DEFS+`<rect width="640" height="360" fill="url(#glow)"/>`;
+h+=`<g transform="rotate(-5 560 120)"><rect x="530" y="92" width="72" height="52" rx="8" fill="#171a20" stroke="#2a2f38" stroke-width="2"/><rect x="540" y="104" width="38" height="6" rx="3" fill="#6b7380"/><rect x="540" y="116" width="52" height="5" rx="2.5" fill="#2c313b"/><rect x="540" y="126" width="28" height="5" rx="2.5" fill="#2c313b"/></g>`;
+h+=flames(11,X,330,90,190,34,52);
+h+=`<rect x="0" y="0" width="640" height="130" fill="url(#smoke)" opacity=".7"/>`;
+h+=`<g filter="url(#blur)" opacity=".85"><circle cx="440" cy="20" r="50" fill="#0a0b0f"/><circle cx="560" cy="10" r="70" fill="#0a0b0f"/><circle cx="630" cy="60" r="50" fill="#0a0b0f"/></g>`;
+h+=`<rect x="0" y="322" width="640" height="38" fill="#111317"/>`;
+h+=`<rect x="440" y="176" width="100" height="124" rx="24" fill="#1f232b"/>`;
+h+=dog()+desk();
+h+=flames(23,[338,366,612,640],362,60,120,30,40);
+h+=`<rect width="640" height="360" fill="url(#fade)"/>`;
+document.getElementById('s').innerHTML=h.replace('</defs>','<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e1014"/><stop offset=".4" stop-color="#0e1014" stop-opacity=".92"/><stop offset=".62" stop-color="#0e1014" stop-opacity="0"/></linearGradient></defs>');
+</script></body></html>

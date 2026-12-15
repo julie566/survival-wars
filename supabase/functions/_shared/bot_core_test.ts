@@ -69,8 +69,8 @@ Deno.test('bot profile texts are lowercase and within Telegram limits', () => {
 });
 
 Deno.test('the cover lives next to the app', () => {
-  assertEquals(coverUrl('https://sw.example.app'), 'https://sw.example.app/cover.png');
-  assertEquals(coverUrl('https://sw.example.app/'), 'https://sw.example.app/cover.png');
+  assertEquals(coverUrl('https://sw.example.app'), 'https://sw.example.app/cover-fire.png');
+  assertEquals(coverUrl('https://sw.example.app/'), 'https://sw.example.app/cover-fire.png');
   assertEquals(coverUrl(''), '');
 });
 
@@ -79,7 +79,7 @@ Deno.test('/start sends the cover with the greeting once the app is deployed', a
   await handleUpdate(msg('/start'), f.d);
   assertEquals(f.calls, [['sendPhoto', {
     chat_id: 111,
-    photo: 'https://sw.example.app/cover.png',
+    photo: 'https://sw.example.app/cover-fire.png',
     caption: START_TEXT,
     reply_markup: {
       inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
