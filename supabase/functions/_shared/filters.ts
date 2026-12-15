@@ -40,14 +40,11 @@ const RESIDENCY = [
   'usa only',
   'u s only',
   'united states only',
-  'must be based in',
-  'must reside in',
   'eu residents',
   'eu only',
   'uk only',
   'authorized to work in the us',
   'authorized to work in the united states',
-  'legally authorized to work',
   'us citizens',
   'north america only',
   'americas only',
@@ -59,29 +56,163 @@ const RESIDENCY = [
   'residents of the united states',
 ];
 
+/** Region-agnostic requirements: restrictive only when their sentence names a non-eligible place. */
+const RESIDENCY_GENERIC = [
+  'must be based in',
+  'must reside in',
+  'must live in',
+  'legally authorized to work',
+];
+
 const COUNTRIES = [
   // countries and regions
-  'us', 'usa', 'u s', 'united states', 'america', 'americas', 'north america', 'latam', 'latin america',
-  'canada', 'uk', 'united kingdom', 'england', 'scotland', 'ireland', 'eu', 'germany', 'france', 'spain',
-  'portugal', 'italy', 'netherlands', 'belgium', 'luxembourg', 'poland', 'czech republic', 'czechia',
-  'romania', 'bulgaria', 'hungary', 'greece', 'sweden', 'norway', 'denmark', 'finland', 'estonia',
-  'latvia', 'lithuania', 'switzerland', 'austria', 'croatia', 'serbia', 'armenia', 'azerbaijan',
-  'kazakhstan', 'russia', 'россия', 'рф', 'india', 'pakistan', 'philippines', 'indonesia', 'vietnam',
-  'thailand', 'malaysia', 'singapore', 'japan', 'china', 'korea', 'south korea', 'taiwan', 'hong kong',
-  'australia', 'new zealand', 'brazil', 'argentina', 'mexico', 'colombia', 'chile', 'peru', 'israel',
-  'turkey', 'türkiye', 'uae', 'united arab emirates', 'saudi arabia', 'egypt', 'nigeria', 'kenya',
-  'south africa', 'apac', 'asia',
+  'us',
+  'usa',
+  'u s',
+  'united states',
+  'america',
+  'americas',
+  'north america',
+  'latam',
+  'latin america',
+  'canada',
+  'uk',
+  'united kingdom',
+  'england',
+  'scotland',
+  'ireland',
+  'eu',
+  'germany',
+  'france',
+  'spain',
+  'portugal',
+  'italy',
+  'netherlands',
+  'belgium',
+  'luxembourg',
+  'poland',
+  'czech republic',
+  'czechia',
+  'romania',
+  'bulgaria',
+  'hungary',
+  'greece',
+  'sweden',
+  'norway',
+  'denmark',
+  'finland',
+  'estonia',
+  'latvia',
+  'lithuania',
+  'switzerland',
+  'austria',
+  'croatia',
+  'serbia',
+  'armenia',
+  'azerbaijan',
+  'kazakhstan',
+  'russia',
+  'россия',
+  'рф',
+  'india',
+  'pakistan',
+  'philippines',
+  'indonesia',
+  'vietnam',
+  'thailand',
+  'malaysia',
+  'singapore',
+  'japan',
+  'china',
+  'korea',
+  'south korea',
+  'taiwan',
+  'hong kong',
+  'australia',
+  'new zealand',
+  'brazil',
+  'argentina',
+  'mexico',
+  'colombia',
+  'chile',
+  'peru',
+  'israel',
+  'turkey',
+  'türkiye',
+  'uae',
+  'united arab emirates',
+  'saudi arabia',
+  'egypt',
+  'nigeria',
+  'kenya',
+  'south africa',
+  'apac',
+  'asia',
   // US states
-  'california', 'texas', 'florida', 'washington', 'colorado', 'massachusetts', 'illinois', 'oregon',
-  'utah', 'arizona', 'virginia', 'north carolina', 'pennsylvania', 'ohio', 'michigan', 'minnesota',
+  'california',
+  'texas',
+  'florida',
+  'washington',
+  'colorado',
+  'massachusetts',
+  'illinois',
+  'oregon',
+  'utah',
+  'arizona',
+  'virginia',
+  'north carolina',
+  'pennsylvania',
+  'ohio',
+  'michigan',
+  'minnesota',
   // cities
-  'new york', 'nyc', 'san francisco', 'sf', 'bay area', 'los angeles', 'seattle', 'austin', 'boston',
-  'chicago', 'denver', 'atlanta', 'miami', 'toronto', 'vancouver', 'montreal', 'london', 'berlin',
-  'munich', 'paris', 'amsterdam', 'dublin', 'warsaw', 'krakow', 'prague', 'lisbon', 'madrid',
-  'barcelona', 'stockholm', 'copenhagen', 'zurich', 'vienna', 'bangalore', 'bengaluru', 'sydney',
-  'melbourne', 'tel aviv', 'dubai', 'москва', 'санкт петербург',
+  'new york',
+  'nyc',
+  'san francisco',
+  'sf',
+  'bay area',
+  'los angeles',
+  'seattle',
+  'austin',
+  'boston',
+  'chicago',
+  'denver',
+  'atlanta',
+  'miami',
+  'toronto',
+  'vancouver',
+  'montreal',
+  'london',
+  'berlin',
+  'munich',
+  'paris',
+  'amsterdam',
+  'dublin',
+  'warsaw',
+  'krakow',
+  'prague',
+  'lisbon',
+  'madrid',
+  'barcelona',
+  'stockholm',
+  'copenhagen',
+  'zurich',
+  'vienna',
+  'bangalore',
+  'bengaluru',
+  'sydney',
+  'melbourne',
+  'tel aviv',
+  'dubai',
+  'москва',
+  'санкт петербург',
   // US time zones
-  'pst', 'est', 'cst', 'mst', 'us time zones', 'us timezones',
+  'pst',
+  'est',
+  'cst',
+  'mst',
+  'us time zones',
+  'us timezones',
 ];
 
 function eligibleText(location: string): boolean {
@@ -92,6 +223,22 @@ function eligibleText(location: string): boolean {
   return !(onlyGeorgia && anyPhrase(location, US_GEORGIA));
 }
 
+/**
+ * Residency requirements in free text, judged per sentence: a specific phrase ("US residents") restricts
+ * unless its sentence also allows an eligible region; a generic one ("must be based in") restricts only
+ * when its sentence names a non-eligible place and no eligible one.
+ */
+function residencyInText(text: string): boolean {
+  for (const sentence of text.split(/[.!?;\n]+(?:\s|$)/)) {
+    if (anyPhrase(sentence, RESIDENCY) && !eligibleText(sentence)) return true;
+    if (
+      anyPhrase(sentence, RESIDENCY_GENERIC) && !eligibleText(sentence) &&
+      (anyPhrase(sentence, COUNTRIES) || containsPhrase(sentence, 'georgia'))
+    ) return true;
+  }
+  return false;
+}
+
 export function classifyLocation(job: NormalizedJob): LocationClass {
   if (Array.isArray(job.locationRestrictions)) {
     if (job.locationRestrictions.length === 0) return 'eligible';
@@ -100,7 +247,7 @@ export function classifyLocation(job: NormalizedJob): LocationClass {
   const loc = job.location ?? '';
   const desc = (job.description ?? '').slice(0, 3000);
   // Aggregator labels like "Anywhere" are often wrong; an explicit residency rule wins.
-  if (anyPhrase(loc, RESIDENCY) || anyPhrase(desc, RESIDENCY)) return 'restricted';
+  if (anyPhrase(loc, RESIDENCY) || residencyInText(desc)) return 'restricted';
   if (eligibleText(loc)) return 'eligible';
   if (anyPhrase(loc, COUNTRIES) || containsPhrase(loc, 'georgia')) return 'restricted';
   return 'unclear';
@@ -109,14 +256,39 @@ export function classifyLocation(job: NormalizedJob): LocationClass {
 // ---- Hard excludes ----------------------------------------------------------
 
 const UKRAINE_PLACES = [
-  'ukraine', 'україна', 'украина', 'kyiv', 'kiev', 'київ', 'киев', 'lviv', 'львів', 'львов', 'kharkiv',
-  'харків', 'харьков', 'odesa', 'odessa', 'одеса', 'одесса', 'dnipro', 'дніпро', 'днепр',
+  'ukraine',
+  'україна',
+  'украина',
+  'kyiv',
+  'kiev',
+  'київ',
+  'киев',
+  'lviv',
+  'львів',
+  'львов',
+  'kharkiv',
+  'харків',
+  'харьков',
+  'odesa',
+  'odessa',
+  'одеса',
+  'одесса',
+  'dnipro',
+  'дніпро',
+  'днепр',
 ];
 const UKRAINIAN_LETTERS = /[іїєґІЇЄҐ]/;
 
 const RU_CIS = [
-  'только рф', 'только россия', 'резидент рф', 'резиденты рф', 'граждане рф', 'гражданство рф', 'снг',
-  'russia only', 'russian residents',
+  'только рф',
+  'только россия',
+  'резидент рф',
+  'резиденты рф',
+  'граждане рф',
+  'гражданство рф',
+  'снг',
+  'russia only',
+  'russian residents',
 ];
 
 const HH_DOMAINS = ['hh.ru', 'hh.kz', 'headhunter.ru', 'headhunter.kz'];

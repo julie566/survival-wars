@@ -1,6 +1,12 @@
 import { assert, assertEquals, assertThrows } from 'jsr:@std/assert@1';
 import { AGGREGATORS } from './aggregators.ts';
-import { ashbyBoard, greenhouseApplyDescription, greenhouseJobUrl, greenhouseList, leverBoard } from './ats.ts';
+import {
+  ashbyBoard,
+  greenhouseApplyDescription,
+  greenhouseJobUrl,
+  greenhouseList,
+  leverBoard,
+} from './ats.ts';
 import type { NormalizedJob } from '../types.ts';
 
 const fx = (name: string) => Deno.readTextFileSync(new URL(`./fixtures/${name}`, import.meta.url));
@@ -78,7 +84,10 @@ Deno.test('greenhouse: list has no description; job content fills it', () => {
   const full = greenhouseApplyDescription(j, fx('greenhouse_job.json'));
   assert(full.description.startsWith('Every business needs to get paid'));
   assert(!full.description.includes('<'));
-  assertEquals(greenhouseJobUrl('mercury', '6283895004'), 'https://boards-api.greenhouse.io/v1/boards/mercury/jobs/6283895004');
+  assertEquals(
+    greenhouseJobUrl('mercury', '6283895004'),
+    'https://boards-api.greenhouse.io/v1/boards/mercury/jobs/6283895004',
+  );
 });
 
 Deno.test('ashby: remote flag is reflected in location', () => {
@@ -93,15 +102,21 @@ Deno.test('wwr: a feed with thousands of escaped entities still parses', () => {
     `<description>${desc}</description><pubDate>Wed, 30 Sep 2026 15:13:43 +0000</pubDate>` +
     `<guid>https://weworkremotely.com/remote-jobs/acme-${n}</guid>` +
     `<link>https://weworkremotely.com/remote-jobs/acme-${n}?utm_source=rss&amp;utm_medium=feed</link></item>`;
-  const feed = `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>${item(1)}${item(2)}</channel></rss>`;
+  const feed = `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>${item(1)}${
+    item(2)
+  }</channel></rss>`;
   const jobs = AGGREGATORS.wwr.parse(feed);
   assertEquals(jobs.length, 2);
   assert(jobs[0].description.startsWith('Fish & chips'));
-  assertEquals(jobs[0].listingUrl, 'https://weworkremotely.com/remote-jobs/acme-1?utm_source=rss&utm_medium=feed');
+  assertEquals(
+    jobs[0].listingUrl,
+    'https://weworkremotely.com/remote-jobs/acme-1?utm_source=rss&utm_medium=feed',
+  );
 });
 
 Deno.test('wwr: a specific region label is kept', () => {
-  const feed = `<?xml version="1.0"?><rss version="2.0"><channel><item><title>Acme: Product Designer</title>` +
+  const feed =
+    `<?xml version="1.0"?><rss version="2.0"><channel><item><title>Acme: Product Designer</title>` +
     `<region>USA Only</region><description>x</description><pubDate>Wed, 30 Sep 2026 15:13:43 +0000</pubDate>` +
     `<guid>https://weworkremotely.com/remote-jobs/acme</guid><link>https://weworkremotely.com/remote-jobs/acme</link>` +
     `</item></channel></rss>`;

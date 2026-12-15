@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { formatDigest, formatJob, type JobForMessage, relativeTime } from './telegram.ts';
+import { formatDigest, formatJob, type JobForMessage, relativeTime, tgCall } from './telegram.ts';
 import { dueDigestSlot, isQuiet, localHM } from './schedule.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
 
@@ -22,18 +22,75 @@ Deno.test('formatJob escapes HTML in company and title', () => {
   assert(m.text.includes('Designer &lt;b&gt;x&lt;/b&gt;'));
 });
 
-Deno.test('formatJob lists every source and links to the first', () => {
+Deno.test('formatJob names and links every source', () => {
   const m = formatJob(
     job({
       sources: [
         { source: 'greenhouse', listing_url: 'https://boards.greenhouse.io/acme/jobs/1' },
-        { source: 'himalayas', listing_url: 'https://himalayas.app/x' },
+        { source: 'remoteok', listing_url: 'https://remoteok.com/x?a=1&b=2' },
       ],
     }),
     NOW,
   );
-  assert(m.text.includes('Greenhouse, Himalayas · published 2h ago'));
-  assert(m.text.includes('<a href="https://boards.greenhouse.io/acme/jobs/1">'));
+  assert(
+    m.text.includes(
+      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+        '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a> · published 2h ago',
+    ),
+  );
+});
+
+Deno.test('formatDigest names and links every source of a job', () => {
+  const text = formatDigest(
+    [
+      job({
+        sources: [
+          { source: 'greenhouse', listing_url: 'https://boards.greenhouse.io/acme/jobs/1' },
+          { source: 'remoteok', listing_url: 'https://remoteok.com/x' },
+        ],
+      }),
+    ],
+    NOW,
+    1,
+  );
+  assert(text.includes(
+    '— Acme · <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+      '<a href="https://remoteok.com/x">Remote OK</a>',
+  ));
+});
+
+Deno.test('tgCall never exposes the token when the network fails', async () => {
+  const token = '123456:SECRET-token';
+  const failing = () => {
+    throw new TypeError(
+      'error sending request for url (https://api.telegram.org/bot123456:SECRET-token/sendMessage)',
+      {
+        cause: new Error('https://api.telegram.org/bot123456:SECRET-token/sendMessage'),
+      },
+    );
+  };
+  let caught: unknown;
+  try {
+    await tgCall(token, 'sendMessage', {}, failing as unknown as typeof fetch);
+  } catch (e) {
+    caught = e;
+  }
+  assert(caught instanceof Error);
+  assertEquals((caught as Error).cause, undefined);
+  assert(!String(caught).includes('SECRET'));
+  assert(!Deno.inspect(caught).includes('SECRET'));
+});
+
+Deno.test('tgCall reports Telegram API errors without the token', async () => {
+  const bad = () =>
+    Promise.resolve(new Response(JSON.stringify({ ok: false, description: 'Bad Request: chat not found' })));
+  let caught: unknown;
+  try {
+    await tgCall('123456:SECRET-token', 'sendMessage', {}, bad as unknown as typeof fetch);
+  } catch (e) {
+    caught = e;
+  }
+  assertEquals(String(caught), 'Error: telegram sendMessage failed: Bad Request: chat not found');
 });
 
 Deno.test('formatJob exact layout and buttons', () => {
@@ -42,10 +99,13 @@ Deno.test('formatJob exact layout and buttons', () => {
     m.text,
     '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
       'Acme · Worldwide\n' +
-      'Greenhouse · published 2h ago',
+      '<a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a> · published 2h ago',
   );
   assertEquals(m.reply_markup, {
-    inline_keyboard: [[{ text: 'Save', callback_data: 'save:42' }, { text: 'Hide', callback_data: 'hide:42' }]],
+    inline_keyboard: [[{ text: 'Save', callback_data: 'save:42' }, {
+      text: 'Hide',
+      callback_data: 'hide:42',
+    }]],
   });
 });
 

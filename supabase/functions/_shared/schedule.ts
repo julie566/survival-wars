@@ -3,7 +3,12 @@ import type { Settings } from './types.ts';
 const DAY_MIN = 1440;
 
 export function localHM(now: Date, tz: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
     .format(now);
 }
 

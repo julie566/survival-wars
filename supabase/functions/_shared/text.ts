@@ -73,7 +73,19 @@ export function canonicalUrl(url: string): string {
   return `${u.protocol}//${host}${u.port ? ':' + u.port : ''}${path}${query}`;
 }
 
-const COMPANY_SUFFIX = new Set(['inc', 'llc', 'ltd', 'gmbh', 'corp', 'co', 'limited', 'plc', 'bv', 'sa', 'ag']);
+const COMPANY_SUFFIX = new Set([
+  'inc',
+  'llc',
+  'ltd',
+  'gmbh',
+  'corp',
+  'co',
+  'limited',
+  'plc',
+  'bv',
+  'sa',
+  'ag',
+]);
 
 export function normCompany(name: string): string {
   const tokens = normalizePhrase(name).split(' ').filter(Boolean);

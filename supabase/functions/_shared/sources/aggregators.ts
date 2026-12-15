@@ -67,7 +67,12 @@ const himalayas: SourceSpec = {
 };
 
 // processEntities off: real feeds exceed the parser's entity-expansion limit; we decode ourselves.
-const xml = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true, processEntities: false });
+const xml = new XMLParser({
+  ignoreAttributes: true,
+  parseTagValue: false,
+  trimValues: true,
+  processEntities: false,
+});
 
 const wwr: SourceSpec = {
   url: 'https://weworkremotely.com/categories/remote-design-jobs.rss',

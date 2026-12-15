@@ -6,7 +6,8 @@ export interface BotDeps {
   allowedUserId: string;
 }
 
-export const START_TEXT = 'Job Radar is running. New matches arrive here; digests at 10:00 and 18:00 Tbilisi time. ' +
+export const START_TEXT =
+  'Job Radar is running. New matches arrive here; digests at 10:00 and 18:00 Tbilisi time. ' +
   'Commands: /pause, /resume, /digest.';
 
 const ACTIONS: Record<string, { state: 'saved' | 'hidden'; label: string }> = {
@@ -39,7 +40,8 @@ export async function handleUpdate(update: any, d: BotDeps): Promise<void> {
   }
 
   const chatId = update.message?.chat?.id;
-  const command = String(update.message?.text ?? '').trim().split(/\s+/)[0].replace(/@\w+$/, '').toLowerCase();
+  const command = String(update.message?.text ?? '').trim().split(/\s+/)[0].replace(/@\w+$/, '')
+    .toLowerCase();
   const say = (text: string) => d.tg('sendMessage', { chat_id: chatId, text });
 
   switch (command) {

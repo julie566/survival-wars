@@ -4,6 +4,19 @@
     "lint": "deno lint supabase/functions",
     "fmt": "deno fmt supabase/functions"
   },
-  "fmt": { "singleQuote": true, "lineWidth": 110 },
-  "lint": { "rules": { "exclude": ["no-explicit-any", "no-import-prefix"] } }
+  "fmt": {
+    "singleQuote": true,
+    "lineWidth": 110,
+    "exclude": [
+      "supabase/functions/_shared/sources/fixtures/"
+    ]
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-explicit-any",
+        "no-import-prefix"
+      ]
+    }
+  }
 }

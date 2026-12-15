@@ -42,7 +42,10 @@ Deno.test('normCompany drops legal suffixes', () => {
 });
 
 Deno.test('titleKey ignores seniority and parentheticals', () => {
-  assertEquals(titleKey('Mercury, Inc.', 'Senior Product Designer (Remote)'), titleKey('mercury', 'Product Designer'));
+  assertEquals(
+    titleKey('Mercury, Inc.', 'Senior Product Designer (Remote)'),
+    titleKey('mercury', 'Product Designer'),
+  );
 });
 
 Deno.test('titleKey keeps team suffixes distinct', () => {
@@ -61,5 +64,8 @@ Deno.test('htmlToText turns block tags into line breaks', () => {
 });
 
 Deno.test('textDomains finds hosts without www', () => {
-  assertEquals(textDomains('Apply at https://www.hh.ru/vacancy/1 or http://djinni.co/x.'), ['hh.ru', 'djinni.co']);
+  assertEquals(textDomains('Apply at https://www.hh.ru/vacancy/1 or http://djinni.co/x.'), [
+    'hh.ru',
+    'djinni.co',
+  ]);
 });

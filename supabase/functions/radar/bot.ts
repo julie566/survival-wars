@@ -1,4 +1,4 @@
-import { internalSecret, verifySecret } from '../_shared/auth.ts';
+import { errorText, internalSecret, verifySecret } from '../_shared/auth.ts';
 import { type BotDeps, handleUpdate } from '../_shared/bot_core.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import { sendDigest } from '../_shared/digest.ts';
@@ -10,12 +10,19 @@ function realDeps(): BotDeps {
     tg,
     async setPaused(p) {
       const s = await loadSettings(db);
-      const { error } = await db.from('settings').update({ data: { ...s, paused: p }, updated_at: new Date().toISOString() })
+      const { error } = await db.from('settings').update({
+        data: { ...s, paused: p },
+        updated_at: new Date().toISOString(),
+      })
         .eq('id', 1);
       if (error) throw error;
     },
     async setAction(jobId, state) {
-      const { error } = await db.from('job_actions').upsert({ job_id: jobId, state, updated_at: new Date().toISOString() });
+      const { error } = await db.from('job_actions').upsert({
+        job_id: jobId,
+        state,
+        updated_at: new Date().toISOString(),
+      });
       if (error) throw error;
     },
     async sendDigestNow() {
@@ -54,19 +61,21 @@ export async function handleBot(req: Request): Promise<Response> {
     try {
       return Response.json(await setup());
     } catch (e) {
-      console.error('setup failed', String(e));
-      return Response.json({ error: String(e) }, { status: 500 });
+      console.error('setup failed', errorText(e));
+      return Response.json({ error: 'setup failed' }, { status: 500 });
     }
   }
 
-  if (!verifySecret(req, await internalSecret('telegram_webhook_secret'), 'x-telegram-bot-api-secret-token')) {
+  if (
+    !verifySecret(req, await internalSecret('telegram_webhook_secret'), 'x-telegram-bot-api-secret-token')
+  ) {
     return new Response('unauthorized', { status: 401 });
   }
   try {
     await handleUpdate(await req.json(), realDeps());
   } catch (e) {
     // Answer 200 anyway so Telegram does not retry the same update forever.
-    console.error('update failed', String(e));
+    console.error('update failed', errorText(e));
   }
   return new Response('ok');
 }

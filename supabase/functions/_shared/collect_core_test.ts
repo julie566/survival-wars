@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { collectAggregator, collectAts, type CollectDeps, urlKey } from './collect_core.ts';
+import { collectAggregator, collectAts, type CollectDeps, toRow, urlKey } from './collect_core.ts';
 import { verifySecret } from './auth.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
 import type { NormalizedJob } from './types.ts';
@@ -10,7 +10,7 @@ type Company = Awaited<ReturnType<CollectDeps['staleCompanies']>>[number];
 
 function fakeDeps(opts: {
   routes: Record<string, () => { status: number; body: string }>;
-  lastRunAt?: string | null;
+  lastOkAt?: string | null;
   companies?: Company[];
 }) {
   const ingested: Record<string, unknown>[] = [];
@@ -20,7 +20,8 @@ function fakeDeps(opts: {
   const deps: CollectDeps = {
     fetchText(url) {
       fetched.push(url);
-      const route = opts.routes[url] ?? Object.entries(opts.routes).find(([k]) => k.endsWith('*') && url.startsWith(k.slice(0, -1)))?.[1];
+      const route = opts.routes[url] ??
+        Object.entries(opts.routes).find(([k]) => k.endsWith('*') && url.startsWith(k.slice(0, -1)))?.[1];
       if (!route) return Promise.reject(new Error('no route ' + url));
       return Promise.resolve(route());
     },
@@ -30,7 +31,7 @@ function fakeDeps(opts: {
     },
     isSeen: () => Promise.resolve(false),
     loadSettings: () => Promise.resolve(DEFAULT_SETTINGS),
-    loadSource: () => Promise.resolve({ enabled: true, last_run_at: opts.lastRunAt ?? null }),
+    loadSource: () => Promise.resolve({ enabled: true, last_ok_at: opts.lastOkAt ?? null }),
     saveSourceRun(code, status, count) {
       sourceRuns.push([code, status, count]);
       return Promise.resolve();
@@ -48,7 +49,10 @@ function fakeDeps(opts: {
 const REMOTEOK = 'https://remoteok.com/api?tag=design';
 
 Deno.test('first run of a source ingests silently', async () => {
-  const f = fakeDeps({ routes: { [REMOTEOK]: () => ({ status: 200, body: fx('remoteok.json') }) }, lastRunAt: null });
+  const f = fakeDeps({
+    routes: { [REMOTEOK]: () => ({ status: 200, body: fx('remoteok.json') }) },
+    lastOkAt: null,
+  });
   const r = await collectAggregator('remoteok', f.deps);
   assertEquals(r.status, 'ok');
   assert(f.ingested.length > 0);
@@ -58,7 +62,7 @@ Deno.test('first run of a source ingests silently', async () => {
 Deno.test('later runs may notify', async () => {
   const f = fakeDeps({
     routes: { [REMOTEOK]: () => ({ status: 200, body: fx('remoteok.json') }) },
-    lastRunAt: '2026-12-15T10:00:00Z',
+    lastOkAt: '2026-12-15T10:00:00Z',
   });
   await collectAggregator('remoteok', f.deps);
   assert(f.ingested.every((row) => row.allow_notify === true));
@@ -89,15 +93,40 @@ Deno.test('rows carry evaluation, keys and snake_case fields', async () => {
   const f = fakeDeps({ routes: { [REMOTEOK]: () => ({ status: 200, body: fx('remoteok.json') }) } });
   await collectAggregator('remoteok', f.deps);
   const row = f.ingested[0];
-  for (const k of ['source', 'external_id', 'listing_url', 'published_at', 'status', 'location_class', 'url_key', 'title_key']) {
+  for (
+    const k of [
+      'source',
+      'external_id',
+      'listing_url',
+      'published_at',
+      'status',
+      'location_class',
+      'url_key',
+      'title_key',
+    ]
+  ) {
     assert(row[k] !== undefined && row[k] !== '', `missing ${k}`);
   }
 });
 
 const companies: Company[] = [
-  { id: 1, name: 'Linear', ats: 'ashby', slug: 'linear', last_checked_at: '2026-12-15T11:00:00Z' },
-  { id: 2, name: 'Broken', ats: 'lever', slug: 'broken', last_checked_at: '2026-12-15T11:00:00Z' },
-  { id: 3, name: 'Metabase', ats: 'lever', slug: 'metabase', last_checked_at: null },
+  {
+    id: 1,
+    name: 'Linear',
+    ats: 'ashby',
+    slug: 'linear',
+    last_checked_at: '2026-12-15T11:00:00Z',
+    last_ok_at: '2026-12-15T11:00:00Z',
+  },
+  {
+    id: 2,
+    name: 'Broken',
+    ats: 'lever',
+    slug: 'broken',
+    last_checked_at: '2026-12-15T11:00:00Z',
+    last_ok_at: '2026-12-15T11:00:00Z',
+  },
+  { id: 3, name: 'Metabase', ats: 'lever', slug: 'metabase', last_checked_at: null, last_ok_at: null },
 ];
 
 Deno.test('one failing company does not stop the others', async () => {
@@ -114,13 +143,19 @@ Deno.test('one failing company does not stop the others', async () => {
   const sources = new Set(f.ingested.map((row) => row.external_id as string).map((id) => id.split(':')[0]));
   assert(sources.has('linear'));
   // Metabase is checked for the first time: silent.
-  assert(f.ingested.filter((row) => String(row.external_id).startsWith('metabase:')).every((row) => row.allow_notify === false));
+  assert(
+    f.ingested.filter((row) => String(row.external_id).startsWith('metabase:')).every((row) =>
+      row.allow_notify === false
+    ),
+  );
 });
 
 Deno.test('ATS jobs outside the role are not stored', async () => {
   const f = fakeDeps({
     companies: [companies[0]],
-    routes: { 'https://api.ashbyhq.com/posting-api/job-board/linear': () => ({ status: 200, body: fx('ashby.json') }) },
+    routes: {
+      'https://api.ashbyhq.com/posting-api/job-board/linear': () => ({ status: 200, body: fx('ashby.json') }),
+    },
   });
   await collectAts(f.deps);
   assert(f.ingested.length > 0);
@@ -129,10 +164,23 @@ Deno.test('ATS jobs outside the role are not stored', async () => {
 
 Deno.test('greenhouse: content is fetched only for design roles', async () => {
   const f = fakeDeps({
-    companies: [{ id: 9, name: 'Mercury', ats: 'greenhouse', slug: 'mercury', last_checked_at: null }],
+    companies: [{
+      id: 9,
+      name: 'Mercury',
+      ats: 'greenhouse',
+      slug: 'mercury',
+      last_checked_at: null,
+      last_ok_at: null,
+    }],
     routes: {
-      'https://boards-api.greenhouse.io/v1/boards/mercury/jobs': () => ({ status: 200, body: fx('greenhouse_list.json') }),
-      'https://boards-api.greenhouse.io/v1/boards/mercury/jobs/*': () => ({ status: 200, body: fx('greenhouse_job.json') }),
+      'https://boards-api.greenhouse.io/v1/boards/mercury/jobs': () => ({
+        status: 200,
+        body: fx('greenhouse_list.json'),
+      }),
+      'https://boards-api.greenhouse.io/v1/boards/mercury/jobs/*': () => ({
+        status: 200,
+        body: fx('greenhouse_job.json'),
+      }),
     },
   });
   await collectAts(f.deps);
@@ -143,7 +191,13 @@ Deno.test('greenhouse: content is fetched only for design roles', async () => {
 
 Deno.test('urlKey unifies Greenhouse hosts and strips apply suffixes', () => {
   const base: NormalizedJob = {
-    source: 'himalayas', externalId: 'x', title: 't', company: 'c', location: '', publishedAt: '', description: '',
+    source: 'himalayas',
+    externalId: 'x',
+    title: 't',
+    company: 'c',
+    location: '',
+    publishedAt: '',
+    description: '',
     listingUrl: 'https://himalayas.app/companies/x/jobs/y',
   };
   assertEquals(
@@ -163,4 +217,41 @@ Deno.test('verifySecret', () => {
   assertEquals(verifySecret(req('abd'), 'abc', 'x-cron-secret'), false);
   assertEquals(verifySecret(req('abc'), '', 'x-cron-secret'), false);
   assertEquals(verifySecret(req('abc'), 'abc', 'x-cron-secret'), true);
+});
+
+Deno.test('a company whose earlier checks all failed is still treated as a first run', async () => {
+  const f = fakeDeps({
+    companies: [{
+      id: 4,
+      name: 'Linear',
+      ats: 'ashby',
+      slug: 'linear',
+      last_checked_at: '2026-12-15T11:00:00Z',
+      last_ok_at: null,
+    }],
+    routes: {
+      'https://api.ashbyhq.com/posting-api/job-board/linear': () => ({ status: 200, body: fx('ashby.json') }),
+    },
+  });
+  await collectAts(f.deps);
+  assert(f.ingested.length > 0);
+  assert(f.ingested.every((row) => row.allow_notify === false));
+});
+
+Deno.test('jobs without a company never share a title key', () => {
+  const base: NormalizedJob = {
+    source: 'remotive',
+    externalId: '1',
+    title: 'Product Designer',
+    company: '',
+    listingUrl: 'https://remotive.com/1',
+    location: '',
+    publishedAt: '2026-12-15T10:00:00Z',
+    description: '',
+  };
+  const ev = { status: 'passed' as const, locationClass: 'unclear' as const, score: 0, strong: false };
+  const a = toRow(base, ev, true).title_key;
+  const b = toRow({ ...base, externalId: '2', listingUrl: 'https://remotive.com/2' }, ev, true).title_key;
+  assert(a !== b);
+  assertEquals(toRow({ ...base, company: 'Acme' }, ev, true).title_key, 'acme|product designer');
 });

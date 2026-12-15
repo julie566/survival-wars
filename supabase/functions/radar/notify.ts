@@ -1,4 +1,4 @@
-import { internalSecret, verifySecret } from '../_shared/auth.ts';
+import { errorText, internalSecret, verifySecret } from '../_shared/auth.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import { sendDigest, sendPendingInstant } from '../_shared/digest.ts';
 import { dueDigestSlot, isQuiet } from '../_shared/schedule.ts';
@@ -8,7 +8,9 @@ const json = (body: unknown, status = 200) =>
 
 export async function handleNotify(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
-  if (!verifySecret(req, await internalSecret('cron_secret'), 'x-cron-secret')) return json({ error: 'unauthorized' }, 401);
+  if (!verifySecret(req, await internalSecret('cron_secret'), 'x-cron-secret')) {
+    return json({ error: 'unauthorized' }, 401);
+  }
 
   try {
     const db = adminClient();
@@ -31,7 +33,7 @@ export async function handleNotify(req: Request): Promise<Response> {
     }
     return json({ instant, digest, slot });
   } catch (e) {
-    console.error('notify failed', e);
+    console.error('notify failed', errorText(e));
     return json({ error: 'internal' }, 500);
   }
 }

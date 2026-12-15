@@ -1,4 +1,5 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { errorText } from './auth.ts';
 import { formatDigest, formatJob, type JobForMessage, tg } from './telegram.ts';
 import type { Settings } from './types.ts';
 
@@ -21,7 +22,10 @@ export async function sendDigest(db: SupabaseClient, _s: Settings, now: Date): P
     link_preview_options: { is_disabled: true },
   });
   const rows = jobs.map((j) => ({ job_id: j.id, kind: 'digest', sent_at: now.toISOString() }));
-  const { error: insErr } = await db.from('notifications').upsert(rows, { onConflict: 'job_id', ignoreDuplicates: true });
+  const { error: insErr } = await db.from('notifications').upsert(rows, {
+    onConflict: 'job_id',
+    ignoreDuplicates: true,
+  });
   if (insErr) throw insErr;
   return jobs.length;
 }
@@ -42,7 +46,7 @@ export async function sendPendingInstant(db: SupabaseClient, now: Date, limit = 
         link_preview_options: { is_disabled: true },
       });
     } catch (e) {
-      console.error('send failed for job', job.id, String(e));
+      console.error('send failed for job', job.id, errorText(e));
       continue;
     }
     await db.from('notifications').update({ sent_at: new Date().toISOString() }).eq('job_id', job.id);

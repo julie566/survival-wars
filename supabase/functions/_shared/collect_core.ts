@@ -1,8 +1,14 @@
 import { evaluate } from './filters.ts';
 import { AGGREGATORS } from './sources/aggregators.ts';
-import { ashbyBoard, greenhouseApplyDescription, greenhouseJobUrl, greenhouseList, leverBoard } from './sources/ats.ts';
+import {
+  ashbyBoard,
+  greenhouseApplyDescription,
+  greenhouseJobUrl,
+  greenhouseList,
+  leverBoard,
+} from './sources/ats.ts';
 import type { SourceSpec } from './sources/common.ts';
-import { canonicalUrl, containsPhrase, titleKey } from './text.ts';
+import { canonicalUrl, containsPhrase, normCompany, titleKey } from './text.ts';
 import type { AggregatorCode, AtsCode, Evaluation, NormalizedJob, Settings, SourceCode } from './types.ts';
 
 export interface CollectDeps {
@@ -10,10 +16,18 @@ export interface CollectDeps {
   ingest(row: Record<string, unknown>): Promise<{ seen?: boolean; job_id?: number; merged?: boolean }>;
   isSeen(source: SourceCode, externalId: string): Promise<boolean>;
   loadSettings(): Promise<Settings>;
-  loadSource(code: SourceCode): Promise<{ enabled: boolean; last_run_at: string | null }>;
+  /** last_ok_at: the last run that fetched and parsed successfully (null = never; that run is silent). */
+  loadSource(code: SourceCode): Promise<{ enabled: boolean; last_ok_at: string | null }>;
   saveSourceRun(code: SourceCode, status: string, count: number): Promise<void>;
   staleCompanies(limit: number): Promise<
-    { id: number; name: string; ats: AtsCode; slug: string; last_checked_at: string | null }[]
+    {
+      id: number;
+      name: string;
+      ats: AtsCode;
+      slug: string;
+      last_checked_at: string | null;
+      last_ok_at: string | null;
+    }[]
   >;
   saveCompanyRun(id: number, status: string): Promise<void>;
   now(): Date;
@@ -55,7 +69,10 @@ export function toRow(job: NormalizedJob, ev: Evaluation, allowNotify: boolean):
     score: ev.score,
     strong: ev.strong,
     url_key: urlKey(job),
-    title_key: titleKey(job.company, job.title),
+    // Without a company name a title alone would merge unrelated jobs: give the posting its own key.
+    title_key: normCompany(job.company)
+      ? titleKey(job.company, job.title)
+      : `~${job.source}:${job.externalId}`,
     allow_notify: allowNotify,
   };
 }
@@ -82,7 +99,11 @@ async function fetchAndParse(spec: SourceSpec, url: string, d: CollectDeps): Pro
 }
 
 const statusOf = (e: unknown) =>
-  e instanceof HttpError ? e.message : e instanceof Error && /^(fetch|parse)_error$/.test(e.message) ? e.message : 'error';
+  e instanceof HttpError
+    ? e.message
+    : e instanceof Error && /^(fetch|parse)_error$/.test(e.message)
+    ? e.message
+    : 'error';
 
 const roleMatches = (title: string, s: Settings) =>
   s.roleInclude.some((p) => containsPhrase(title, p)) && !s.roleExclude.some((p) => containsPhrase(title, p));
@@ -103,7 +124,7 @@ export async function collectAggregator(
     await d.saveSourceRun(code, status, 0);
     return { status, fetched: 0, fresh: 0 };
   }
-  const allowNotify = src.last_run_at !== null;
+  const allowNotify = src.last_ok_at !== null;
   let fresh = 0;
   for (const job of jobs) {
     if (await d.isSeen(job.source, job.externalId)) continue;
@@ -120,7 +141,10 @@ function atsSpec(c: { ats: AtsCode; slug: string; name: string }): SourceSpec {
   return ashbyBoard(c.slug, c.name);
 }
 
-export async function collectAts(d: CollectDeps, batchSize = 10): Promise<{ companies: number; fresh: number }> {
+export async function collectAts(
+  d: CollectDeps,
+  batchSize = 10,
+): Promise<{ companies: number; fresh: number }> {
   const settings = await d.loadSettings();
   const companies = await d.staleCompanies(batchSize);
   let fresh = 0;
@@ -128,7 +152,7 @@ export async function collectAts(d: CollectDeps, batchSize = 10): Promise<{ comp
     try {
       const spec = atsSpec(c);
       const jobs = await fetchAndParse(spec, spec.url, d);
-      const allowNotify = c.last_checked_at !== null;
+      const allowNotify = c.last_ok_at !== null;
       for (let job of jobs) {
         // Boards list every role in the company; only design roles are worth storing.
         if (!roleMatches(job.title, settings)) continue;

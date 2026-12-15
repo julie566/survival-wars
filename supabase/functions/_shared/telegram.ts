@@ -24,18 +24,24 @@ export function relativeTime(iso: string, now: Date): string {
 
 const link = (url: string, text: string) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
 const label = (s: SourceCode) => SOURCE_LABEL[s] ?? s;
+/** Every source by name, each linked to its own listing (aggregator terms ask for attribution and a link back). */
+const sourceLinks = (j: JobForMessage) =>
+  j.sources.map((s) => link(s.listing_url, label(s.source))).join(', ');
 
 export function formatJob(j: JobForMessage, now: Date): { text: string; reply_markup: unknown } {
   const url = j.sources[0]?.listing_url ?? '';
   const text = [
     `<b>${link(url, j.title)}</b>`,
     `${escapeHtml(j.company)} · ${escapeHtml(j.location || 'Location not specified')}`,
-    `${j.sources.map((s) => label(s.source)).join(', ')} · published ${relativeTime(j.published_at, now)}`,
+    `${sourceLinks(j)} · published ${relativeTime(j.published_at, now)}`,
   ].join('\n');
   return {
     text,
     reply_markup: {
-      inline_keyboard: [[{ text: 'Save', callback_data: `save:${j.id}` }, { text: 'Hide', callback_data: `hide:${j.id}` }]],
+      inline_keyboard: [[{ text: 'Save', callback_data: `save:${j.id}` }, {
+        text: 'Hide',
+        callback_data: `hide:${j.id}`,
+      }]],
     },
   };
 }
@@ -46,23 +52,37 @@ export function formatDigest(jobs: JobForMessage[], _now: Date, total: number): 
   const lines = [`<b>${total} new job${total === 1 ? '' : 's'}</b>`];
   for (const j of jobs.slice(0, DIGEST_LIMIT)) {
     const first = j.sources[0];
-    lines.push(`• ${link(first?.listing_url ?? '', j.title)} — ${escapeHtml(j.company)} · ${first ? label(first.source) : ''}`);
+    lines.push(`• ${link(first?.listing_url ?? '', j.title)} — ${escapeHtml(j.company)} · ${sourceLinks(j)}`);
   }
   if (total > DIGEST_LIMIT) lines.push(`and ${total - DIGEST_LIMIT} more`);
   return lines.join('\n');
 }
 
-/** Bot API call. Never logs the token. */
-export async function tg(method: string, payload: unknown): Promise<any> {
-  const token = Deno.env.get('TELEGRAM_BOT_TOKEN');
-  if (!token) throw new Error('TELEGRAM_BOT_TOKEN missing');
-  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(15_000),
-  });
+/** Calls the Bot API. Errors never carry the request URL (it contains the token) or the original cause. */
+export async function tgCall(
+  token: string,
+  method: string,
+  payload: unknown,
+  fetchFn: typeof fetch = fetch,
+): Promise<any> {
+  let r: Response;
+  try {
+    r = await fetchFn(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (e) {
+    throw new Error(`telegram ${method} network error: ${(e as Error)?.name ?? 'Error'}`);
+  }
   const data = await r.json().catch(() => ({}));
   if (!data?.ok) throw new Error(`telegram ${method} failed: ${data?.description ?? r.status}`);
   return data.result;
+}
+
+export function tg(method: string, payload: unknown): Promise<any> {
+  const token = Deno.env.get('TELEGRAM_BOT_TOKEN');
+  if (!token) throw new Error('TELEGRAM_BOT_TOKEN missing');
+  return tgCall(token, method, payload);
 }

@@ -20,3 +20,12 @@ export async function internalSecret(name: 'cron_secret' | 'telegram_webhook_sec
   cache.set(name, data);
   return data;
 }
+
+/** Log-safe error text: the message only, never the stack, cause or request URL. */
+export const errorText = (
+  e: unknown,
+) => (e instanceof Error
+  ? e.message
+  : typeof e === 'object' && e && 'message' in e
+  ? String((e as { message: unknown }).message)
+  : String(e));

@@ -1,5 +1,14 @@
 import type { NormalizedJob } from '../types.ts';
-import { cleanTitle, collect, joinLocations, MAX_DESCRIPTION, parseJson, plain, type SourceSpec, toIso } from './common.ts';
+import {
+  cleanTitle,
+  collect,
+  joinLocations,
+  MAX_DESCRIPTION,
+  parseJson,
+  plain,
+  type SourceSpec,
+  toIso,
+} from './common.ts';
 
 export function greenhouseList(slug: string, companyName: string): SourceSpec {
   return {
@@ -22,7 +31,9 @@ export function greenhouseList(slug: string, companyName: string): SourceSpec {
 }
 
 export function greenhouseJobUrl(slug: string, id: string): string {
-  return `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(id)}`;
+  return `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs/${
+    encodeURIComponent(id)
+  }`;
 }
 
 /** Fill description (and office names) from a single-job response. */

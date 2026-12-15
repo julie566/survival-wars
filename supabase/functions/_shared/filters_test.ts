@@ -22,7 +22,10 @@ function job(o: Partial<NormalizedJob> = {}): NormalizedJob {
 const ev = (o: Partial<NormalizedJob>, s: Settings = DEFAULT_SETTINGS) => evaluate(job(o), s, NOW);
 
 Deno.test('strong match: worldwide B2B SaaS dashboard', () => {
-  const r = ev({ title: 'Senior Product Designer', description: 'B2B SaaS analytics dashboard for finance teams' });
+  const r = ev({
+    title: 'Senior Product Designer',
+    description: 'B2B SaaS analytics dashboard for finance teams',
+  });
   assertEquals(r.status, 'passed');
   assertEquals(r.locationClass, 'eligible');
   assertEquals(r.strong, true);
@@ -105,7 +108,14 @@ Deno.test('Ukrainian-language text is rejected as ukraine', () => {
 });
 
 Deno.test('Russian text without Ukrainian letters is not flagged', () => {
-  assertEquals(ev({ title: 'Продуктовый дизайнер', description: 'Ищем дизайнера в команду', location: 'Удалённо, весь мир' }).status, 'passed');
+  assertEquals(
+    ev({
+      title: 'Продуктовый дизайнер',
+      description: 'Ищем дизайнера в команду',
+      location: 'Удалённо, весь мир',
+    }).status,
+    'passed',
+  );
 });
 
 Deno.test('Russia-only is rejected as ru_cis', () => {
@@ -148,4 +158,58 @@ Deno.test('UTC+4 is eligible but UTC-4 is not', () => {
 Deno.test('a US-only sentence in the description beats an "Anywhere" label', () => {
   const d = 'Please note: we are only considering candidates who are currently based in the United States.';
   assertEquals(classifyLocation(job({ location: 'Anywhere in the World', description: d })), 'restricted');
+});
+
+// Residency phrases are judged by the sentence they appear in.
+Deno.test('a base requirement naming an eligible region is not a residency restriction', () => {
+  const a = ev({
+    location: 'Remote - EMEA',
+    description: 'You must be based in Europe or within UTC+0 to UTC+4.',
+  });
+  assertEquals([a.status, a.locationClass], ['passed', 'eligible']);
+  const b = ev({ location: 'Remote, Europe', description: 'You must reside in a CET-compatible time zone.' });
+  assertEquals([b.status, b.locationClass], ['passed', 'eligible']);
+});
+
+Deno.test('generic work-authorization boilerplate is not a residency restriction', () => {
+  const r = ev({
+    location: 'Worldwide',
+    description: 'Candidates must be legally authorized to work in the country where they reside.',
+  });
+  assertEquals([r.status, r.locationClass], ['passed', 'eligible']);
+});
+
+Deno.test('a residency phrase in a sentence that also allows Georgia does not reject', () => {
+  const r = ev({
+    location: 'Remote',
+    description: 'This role is open to EU residents and candidates from Georgia.',
+  });
+  assertEquals(r.status, 'passed');
+});
+
+Deno.test('a base requirement naming a non-eligible country still rejects', () => {
+  const r = ev({ location: 'Remote', description: 'You must be based in Canada. We offer great benefits.' });
+  assertEquals(r.rejectReason, 'residency');
+});
+
+Deno.test('an unrelated eligible word in another sentence does not cancel a residency phrase', () => {
+  const r = ev({ location: 'Remote', description: 'We are a worldwide team. US residents only, please.' });
+  assertEquals(r.rejectReason, 'residency');
+});
+
+Deno.test('boilerplate words do not make a job strong', () => {
+  const r = ev({
+    location: 'Remote - EMEA',
+    description:
+      'We are a SaaS company. Your personal data is processed per GDPR. We solve complex problems.',
+  });
+  assertEquals([r.status, r.strong], ['passed', false]);
+});
+
+Deno.test('data-heavy product signals still count', () => {
+  const r = ev({
+    location: 'Remote - EMEA',
+    description: 'Design data visualization for our B2B analytics product.',
+  });
+  assertEquals(r.strong, true);
 });

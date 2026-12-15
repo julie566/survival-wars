@@ -67,7 +67,12 @@ Deno.test('/digest with jobs sends no extra text', async () => {
 Deno.test('Hide button stores the action and updates the message', async () => {
   const f = fake();
   await handleUpdate({
-    callback_query: { id: 'cb1', data: 'hide:42', from: { id: 111 }, message: { message_id: 7, chat: { id: 111 } } },
+    callback_query: {
+      id: 'cb1',
+      data: 'hide:42',
+      from: { id: 111 },
+      message: { message_id: 7, chat: { id: 111 } },
+    },
   }, f.d);
   assertEquals(f.actions, [[42, 'hidden']]);
   assertEquals(f.calls, [
@@ -83,7 +88,12 @@ Deno.test('Hide button stores the action and updates the message', async () => {
 Deno.test('Save button', async () => {
   const f = fake();
   await handleUpdate({
-    callback_query: { id: 'cb2', data: 'save:5', from: { id: 111 }, message: { message_id: 8, chat: { id: 111 } } },
+    callback_query: {
+      id: 'cb2',
+      data: 'save:5',
+      from: { id: 111 },
+      message: { message_id: 8, chat: { id: 111 } },
+    },
   }, f.d);
   assertEquals(f.actions, [[5, 'saved']]);
   assertEquals(f.calls[0], ['answerCallbackQuery', { callback_query_id: 'cb2', text: 'Saved' }]);
