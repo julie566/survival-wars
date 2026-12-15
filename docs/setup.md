@@ -33,6 +33,7 @@ Rotating the bot token: BotFather → `/mybots` → bot → API Token → Revoke
 | `radar-collect-wwr` | `33 * * * *` | hourly (RSS ttl 60) |
 | `radar-collect-jobicy` | `43 * * * *` | hourly, off the hour as their terms ask |
 | `radar-collect-remotive` | `53 */6 * * *` | 4 times a day, as their terms ask |
+| `radar-collect-telegram` | `7 * * * *` | every enabled Telegram channel, hourly |
 | `radar-notify` | `*/10 * * * *` | instant matches, digests at their slots |
 | `radar-cleanup` | `17 3 * * *` | trims cron run history older than 7 days |
 
@@ -102,3 +103,46 @@ weekly ping (for example a GitHub Actions schedule) — a small separate change.
 
 - **Local preview:** `cd web && deno task dev`, then open http://localhost:5173. Outside Telegram the dev server
   shows sample jobs; the published app never does.
+
+## Telegram channels (stage 3)
+
+- **How they are read:** only the public web preview `https://t.me/s/<channel>`, with no login, no Telegram
+  account and no API. One page is about the latest 20 posts, read once an hour by `radar-collect-telegram`.
+- **List:** table `channels`. Each channel is its own source `tg:<channel>`, shown as `t.me/<channel>`.
+  The channels from the first survey start off; a channel added in the app starts on.
+- **In the app:** settings → telegram channels. The switch turns a channel on or off; "add" takes a link
+  (`t.me/ux_jobs`, `https://t.me/s/ux_jobs`) or `@ux_jobs` and checks that the channel has a public page.
+- **First run is silent:** the first successful read of a channel fills the feed but sends no alerts, so an old
+  backlog never floods the chat. Later runs alert as usual.
+- **What gets stored:** posts with a design word. Course and webinar ads are skipped. Design posts that fail the
+  filters are kept with their reason, for tuning. A post without a location line lands in "check location" and is
+  never alerted.
+- **Read the channels now, by hand:**
+
+  ```sql
+  select public.radar_call('collect', '{"source":"telegram"}');
+  select username, enabled, last_status, last_ok_at from channels order by username;
+  ```
+
+  `last_status` is `ok`, or `http_404` / `parse_error` when the channel was renamed, closed or made private.
+  A failing channel never stops the others.
+- **Turn a channel off from SQL:** `update channels set enabled = false where username = '<channel>';`
+- **What a channel brought in:**
+
+  ```sql
+  select j.title, j.company, j.status, j.reject_reason, j.location_class, j.published_at
+  from jobs j join job_sources s on s.job_id = j.id
+  where s.source = 'tg:<channel>' order by j.published_at desc limit 20;
+  ```
+
+- **Jobs merged across a channel and a board:**
+
+  ```sql
+  select j.id, j.title, j.company, array_agg(s.source)
+  from jobs j join job_sources s on s.job_id = j.id
+  group by j.id
+  having bool_or(s.source like 'tg:%') and count(*) > 1;
+  ```
+
+- **Deploying `radar`:** deploy it only from a branch that has channel collection. A deploy from an older
+  branch silently drops it.
