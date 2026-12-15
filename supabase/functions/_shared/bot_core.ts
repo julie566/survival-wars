@@ -12,18 +12,21 @@ export interface BotDeps {
   allowedUserId: string;
 }
 
-// Copy rules: lowercase, no dot separators, dry irony (Yuliya's tone).
+// The greeting is Yuliya's own text, kept exactly as she wrote it (emoji and full stops included).
+// The rest of the bot's copy follows the rules: lowercase, no dot separators, dry irony.
 export const START_TEXT = [
-  "hi, i'm survival wars",
+  'hi, i\u2019m survival wars \u{1FAE1}',
   '',
-  "i read job boards so you don't have to",
-  'you only get remote product design open to georgia, minus the us-only traps',
+  'i read job boards so you don\u2019t have to.',
   '',
-  'strong matches arrive right away',
-  'the rest waits for 10:00 and 18:00 tbilisi time',
-  'from 23:00 to 09:00 i keep quiet, unlike recruiters',
+  'i only send you remote product design roles that are actually open to people based in georgia. ' +
+  'no us-only jobs pretending to be remote\u2026',
   '',
-  'buttons below, drink some water',
+  'good matches show up right away. the rest comes at 10:00 and 18:00 tbilisi time.',
+  '',
+  'i go quiet from 23:00 to 09:00. unlike recruiters, i respect sleeping hours \u{1F319}',
+  '',
+  'buttons below. drink some water \u{1F4A7}',
 ].join('\n');
 
 /** Shown in an empty chat before Start (max 512). */

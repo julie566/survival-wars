@@ -151,7 +151,16 @@ Deno.test('resume button resumes and flips the greeting to pause', async () => {
 });
 
 Deno.test('greeting is lowercase, dry and fits a photo caption', () => {
-  assertEquals(START_TEXT.startsWith("hi, i'm survival wars"), true);
+  assertEquals(
+    START_TEXT,
+    'hi, i\u2019m survival wars \u{1FAE1}\n\n' +
+      'i read job boards so you don\u2019t have to.\n\n' +
+      'i only send you remote product design roles that are actually open to people based in georgia. ' +
+      'no us-only jobs pretending to be remote\u2026\n\n' +
+      'good matches show up right away. the rest comes at 10:00 and 18:00 tbilisi time.\n\n' +
+      'i go quiet from 23:00 to 09:00. unlike recruiters, i respect sleeping hours \u{1F319}\n\n' +
+      'buttons below. drink some water \u{1F4A7}',
+  );
   assertEquals(START_TEXT.includes('/digest'), false);
   assertEquals(START_TEXT, START_TEXT.toLowerCase());
   assertEquals(START_TEXT.includes('·'), false);
