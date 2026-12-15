@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { type Api, apiClient, ApiError } from './lib/api.ts';
+import { createActions } from './lib/actions.ts';
+import { type Api, apiClient, ApiError, sessionEnded } from './lib/api.ts';
 import { EMPTY_FILTERS, type Filters } from './lib/feed.ts';
 import { haptic, initData, openLink, showBackButton } from './lib/telegram.ts';
 import type { AppSettings, FeedJob, JobState } from './lib/types.ts';
@@ -54,6 +55,8 @@ export function App() {
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [settingsFailed, setSettingsFailed] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [filters, setFiltersState] = useState<Filters>(() =>
     readJson(sessionStorage, 'sw.filters', EMPTY_FILTERS)
   );
@@ -62,15 +65,23 @@ export function App() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [now, setNow] = useState(() => new Date());
   const lastLoad = useRef(0);
-  const queues = useRef(new Map<number, Promise<unknown>>());
   const toastTimer = useRef<number | undefined>(undefined);
   const filterBtn = useRef<HTMLButtonElement>(null);
 
-  const say = useCallback((text: string, undo?: () => void) => {
+  const startToastTimer = useCallback(() => {
     clearTimeout(toastTimer.current);
-    setToast({ id: Date.now(), text, undo });
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS) as unknown as number;
   }, []);
+
+  const say = useCallback((text: string, undo?: () => void) => {
+    setToast({ id: Date.now(), text, undo });
+    startToastTimer();
+  }, [startToastTimer]);
+
+  const holdToast = useCallback((holding: boolean) => {
+    if (holding) clearTimeout(toastTimer.current);
+    else startToastTimer();
+  }, [startToastTimer]);
 
   const loadFeed = useCallback(async () => {
     lastLoad.current = Date.now();
@@ -80,15 +91,23 @@ export function App() {
       setUpdatedAt(r.updatedAt);
       setFeedError(null);
     } catch (e) {
-      setFeedError(e instanceof ApiError ? e.code : 'network');
+      if (sessionEnded(e)) setEnded(true);
+      else setFeedError(e instanceof ApiError ? e.code : 'network');
     }
     setNow(new Date());
+  }, [api]);
+
+  const loadSettings = useCallback(() => {
+    setSettingsFailed(false);
+    api.settings().then(setSettings).catch((
+      e,
+    ) => (sessionEnded(e) ? setEnded(true) : setSettingsFailed(true)));
   }, [api]);
 
   useEffect(() => {
     if (!initData && !DEMO) return;
     loadFeed();
-    api.settings().then(setSettings).catch(() => {});
+    loadSettings();
     const onVisible = () => {
       if (document.visibilityState === 'visible' && Date.now() - lastLoad.current > RELOAD_AFTER_MS) {
         loadFeed();
@@ -100,7 +119,7 @@ export function App() {
       document.removeEventListener('visibilitychange', onVisible);
       clearInterval(tick);
     };
-  }, [api, loadFeed]);
+  }, [api, loadFeed, loadSettings]);
 
   const setFilters = (f: Filters) => {
     setFiltersState(f);
@@ -110,29 +129,25 @@ export function App() {
   const patchJob = (id: number, patch: Partial<FeedJob>) =>
     setJobs((list) => list && list.map((j) => (j.id === id ? { ...j, ...patch } : j)));
 
-  /** Runs requests for one job in order, so an undo never overtakes the action it undoes. */
-  const enqueue = (id: number, run: () => Promise<unknown>) => {
-    const next = (queues.current.get(id) ?? Promise.resolve()).catch(() => {}).then(run);
-    queues.current.set(id, next);
-    return next;
-  };
-
-  const sendState = (job: FeedJob, state: JobState, restore: Partial<FeedJob>) =>
-    enqueue(job.id, () => api.setState(job.id, state)).catch(() => {
-      patchJob(job.id, restore);
-      haptic('warning');
-      say('could not save, try again');
-    });
+  const actions = useMemo(() =>
+    createActions({
+      send: (id, state) => api.setState(id, state),
+      apply: (id, snap) => setJobs((list) => list && list.map((j) => (j.id === id ? { ...j, ...snap } : j))),
+      failed: (e) => {
+        if (sessionEnded(e)) return setEnded(true);
+        haptic('warning');
+        say('could not save, try again');
+      },
+    }), [api, say]);
 
   const act = (job: FeedJob, state: JobState) => {
-    const before = { state: job.state, acted_at: job.acted_at ?? null };
-    patchJob(job.id, { state, acted_at: new Date().toISOString() });
+    const { undo } = actions.act(
+      job.id,
+      { state: job.state, acted_at: job.acted_at ?? null },
+      { state, acted_at: new Date().toISOString() },
+    );
     haptic(state === 'hidden' ? 'light' : 'success');
-    sendState(job, state, before);
-    say(DONE_TEXT[String(state)], () => {
-      patchJob(job.id, before);
-      sendState(job, before.state, { state, acted_at: new Date().toISOString() });
-    });
+    say(DONE_TEXT[String(state)], undo);
   };
 
   const openJob = (job: FeedJob) => {
@@ -140,7 +155,7 @@ export function App() {
     if (!url) return;
     openLink(url);
     if (!job.opened_at) patchJob(job.id, { opened_at: new Date().toISOString() });
-    enqueue(job.id, () => api.opened(job.id)).catch(() => {});
+    actions.also(job.id, () => api.opened(job.id));
   };
 
   const answerNotYet = (job: FeedJob) => {
@@ -156,8 +171,12 @@ export function App() {
     try {
       setSettings(await api.patchSettings(p));
       return true;
-    } catch {
+    } catch (e) {
       setSettings(before);
+      if (sessionEnded(e)) {
+        setEnded(true);
+        return false;
+      }
       haptic('warning');
       say('could not save, try again');
       return false;
@@ -196,11 +215,11 @@ export function App() {
     );
   }
 
-  if (feedError === 'unauthorized') {
+  if (ended) {
     return (
       <main class='page sub'>
         <h1>survival wars</h1>
-        <p class='lede'>this app opens only for its owner, from the bot menu in telegram</p>
+        <p class='lede'>open survival wars from the bot menu in telegram, this window has expired</p>
       </main>
     );
   }
@@ -216,7 +235,8 @@ export function App() {
         items={settings.roleInclude}
         minItems={1}
         onBack={goBack}
-        save={(roleInclude) => patchSettings({ roleInclude })}
+        save={(roleInclude, searchRoles) =>
+          patchSettings(searchRoles ? { roleInclude, searchRoles } : { roleInclude })}
         say={say}
         searchRoles={settings.searchRoles}
         saveSearchRoles={(searchRoles) => patchSettings({ searchRoles })}
@@ -234,6 +254,16 @@ export function App() {
         save={(roleExclude) => patchSettings({ roleExclude })}
         say={say}
       />
+    );
+  } else if (settingsFailed && (tab !== 'jobs' || sub)) {
+    screen = (
+      <main class='page'>
+        <h1>{tab === 'links' ? 'search links' : 'settings'}</h1>
+        <p class='lede'>could not load your settings, check the connection</p>
+        <button type='button' class='btn quiet' style='margin-top:18px' onClick={loadSettings}>
+          try again
+        </button>
+      </main>
     );
   } else if (tab === 'links') screen = <Links roles={settings?.searchRoles ?? null} say={say} />;
   else if (tab === 'settings') {
@@ -276,7 +306,7 @@ export function App() {
           onClose={closeFilters}
         />
       )}
-      <ToastRegion toast={toast} low={Boolean(sub)} onClose={() => setToast(null)} />
+      <ToastRegion toast={toast} low={Boolean(sub)} onClose={() => setToast(null)} onHold={holdToast} />
     </>
   );
 }

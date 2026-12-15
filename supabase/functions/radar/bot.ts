@@ -51,7 +51,6 @@ async function setup(): Promise<unknown> {
       { command: 'resume', description: 'Resume notifications' },
     ],
   });
-  await tg('setMyName', { name: 'Survival Wars' });
   const appUrl = (await loadSettings(adminClient())).miniAppUrl;
   const userId = Deno.env.get('ALLOWED_TELEGRAM_USER_ID');
   if (appUrl && userId) {
@@ -60,7 +59,14 @@ async function setup(): Promise<unknown> {
       menu_button: { type: 'web_app', text: 'open', web_app: { url: appUrl } },
     });
   }
-  return { webhook: url, menuButton: Boolean(appUrl && userId) };
+  // Telegram rate-limits renames tightly; a refusal here must not undo the setup above.
+  let name = 'set';
+  try {
+    await tg('setMyName', { name: 'Survival Wars' });
+  } catch (e) {
+    name = `not changed: ${errorText(e)}`;
+  }
+  return { webhook: url, menuButton: Boolean(appUrl && userId), name };
 }
 
 export async function handleBot(req: Request): Promise<Response> {

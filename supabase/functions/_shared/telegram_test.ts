@@ -7,7 +7,7 @@ import {
   relativeTime,
   tgCall,
 } from './telegram.ts';
-import { dueDigestSlot, isQuiet, localHM } from './schedule.ts';
+import { dueDigestSlot, instantMode, isQuiet, localHM } from './schedule.ts';
 import { DEFAULT_SETTINGS } from './default_settings.ts';
 
 const NOW = new Date('2026-12-15T12:00:00Z');
@@ -167,4 +167,13 @@ Deno.test('digest gets an open-app button only when the app URL is known', () =>
   assertEquals(digestMarkup('https://sw.example.app'), {
     inline_keyboard: [[{ text: 'open survival wars', web_app: { url: 'https://sw.example.app' } }]],
   });
+});
+
+Deno.test('instant alerts turned off hand strong matches to the digest instead of holding them', () => {
+  const day = new Date('2026-12-15T08:00:00Z'); // 12:00 Tbilisi
+  const night = new Date('2026-12-15T19:30:00Z'); // 23:30 Tbilisi
+  assertEquals(instantMode(day, DEFAULT_SETTINGS), 'send');
+  assertEquals(instantMode(night, DEFAULT_SETTINGS), 'hold');
+  assertEquals(instantMode(day, { ...DEFAULT_SETTINGS, instant: false }), 'drop');
+  assertEquals(instantMode(night, { ...DEFAULT_SETTINGS, instant: false }), 'drop');
 });

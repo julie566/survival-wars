@@ -6,6 +6,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The server refused the Telegram init data: it expired (24 h) or is not the owner's. Reopening helps. */
+export const sessionEnded = (e: unknown) => e instanceof ApiError && e.status === 401;
+
 export function apiClient(baseUrl: string, initData: string, fetchFn: typeof fetch = fetch) {
   const base = baseUrl.replace(/\/+$/, '');
 

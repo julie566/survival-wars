@@ -360,6 +360,7 @@ h1 {
 
 /* switch */
 .switch {
+  position: relative;
   width: 56px;
   height: 34px;
   flex-shrink: 0;
@@ -384,6 +385,13 @@ h1 {
 
 .switch[aria-checked='true'] .knob {
   background: var(--on-accent);
+}
+
+/* the switch draws 34 px tall but takes taps over 46 x 56 */
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
 }
 
 /* cards and rows */
@@ -797,7 +805,7 @@ h1 {
 }
 
 .toast button {
-  height: 40px;
+  height: 44px;
   padding: 0 16px;
   border-radius: 20px;
   background: #dfe3e9;
@@ -805,6 +813,11 @@ h1 {
   font-size: 15px;
   font-weight: 700;
   flex-shrink: 0;
+}
+
+/* the default ring is too light on the light toast */
+.toast button:focus-visible {
+  outline-color: var(--bg);
 }
 
 /* sheet */

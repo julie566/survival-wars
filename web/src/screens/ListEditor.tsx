@@ -8,7 +8,8 @@ interface Props {
   items: string[];
   minItems: number;
   onBack: () => void;
-  save: (items: string[]) => Promise<boolean>;
+  /** One request; searchRoles is passed only when it changes too. */
+  save: (items: string[], searchRoles?: string[]) => Promise<boolean>;
   say: (text: string, undo?: () => void) => void;
   /** Roles only: which items the search-link builder uses. */
   searchRoles?: string[];
@@ -36,14 +37,9 @@ export function ListEditor(p: Props) {
 
   const remove = async (word: string) => {
     const before = p.items;
-    const beforeSearch = p.searchRoles;
-    if (!(await p.save(before.filter((x) => x !== word)))) return;
-    if (beforeSearch?.includes(word)) await p.saveSearchRoles?.(beforeSearch.filter((x) => x !== word));
-    p.say(`removed ${word}`, async () => {
-      if (await p.save(before)) {
-        if (beforeSearch?.includes(word)) await p.saveSearchRoles?.(beforeSearch);
-      }
-    });
+    const beforeSearch = p.searchRoles?.includes(word) ? p.searchRoles : undefined;
+    const ok = await p.save(before.filter((x) => x !== word), beforeSearch?.filter((x) => x !== word));
+    if (ok) p.say(`removed ${word}`, () => p.save(before, beforeSearch));
   };
 
   const toggleSearch = (word: string, on: boolean) => {

@@ -64,7 +64,8 @@ function realDeps(): ApiDeps {
         .eq('job_id', jobId).maybeSingle();
       if (readErr) throw readErr;
       const { error } = existing
-        ? await db.from('job_actions').update({ opened_at: now, updated_at: now }).eq('job_id', jobId)
+        // updated_at is the triage time ("applied 3 days ago"); opening a job must not move it.
+        ? await db.from('job_actions').update({ opened_at: now }).eq('job_id', jobId)
         : await db.from('job_actions').insert({
           job_id: jobId,
           state: null,

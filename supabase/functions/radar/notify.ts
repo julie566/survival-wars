@@ -1,7 +1,7 @@
 import { errorText, internalSecret, verifySecret } from '../_shared/auth.ts';
 import { adminClient, loadSettings } from '../_shared/db.ts';
 import { sendDigest, sendPendingInstant } from '../_shared/digest.ts';
-import { dueDigestSlot, isQuiet } from '../_shared/schedule.ts';
+import { dueDigestSlot, instantMode } from '../_shared/schedule.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -18,7 +18,13 @@ export async function handleNotify(req: Request): Promise<Response> {
     if (s.paused) return json({ paused: true });
     const now = new Date();
 
-    const instant = isQuiet(now, s) || s.instant === false ? 0 : await sendPendingInstant(db, now);
+    const mode = instantMode(now, s);
+    if (mode === 'drop') {
+      // Instant alerts are off: unsent instants would otherwise block these jobs from the digest.
+      const { error } = await db.rpc('drop_pending_instant');
+      if (error) throw error;
+    }
+    const instant = mode === 'send' ? await sendPendingInstant(db, now) : 0;
 
     let digest: number | null = null;
     const slot = dueDigestSlot(now, s);

@@ -3,6 +3,7 @@ import type { Settings } from './types.ts';
 export const DEFAULT_SETTINGS: Settings = {
   roleInclude: [
     'product designer',
+    'senior product designer',
     'product designers',
     'product design',
     'ux designer',

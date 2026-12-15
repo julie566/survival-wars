@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects } from 'jsr:@std/assert@1';
-import { apiClient, ApiError } from './api.ts';
+import { apiClient, ApiError, sessionEnded } from './api.ts';
 
 function fakeFetch(status: number, body: unknown) {
   const seen: { url: string; init: RequestInit }[] = [];
@@ -43,4 +43,11 @@ Deno.test('never calls the API without Telegram init data', async () => {
   const e = await assertRejects(() => apiClient('https://x/api', '', f).feed(), ApiError);
   assertEquals([e.status, e.code], [0, 'no_telegram']);
   assertEquals(seen.length, 0);
+});
+
+Deno.test('only a 401 means the Telegram session has ended', () => {
+  assertEquals(sessionEnded(new ApiError(401, 'unauthorized')), true);
+  assertEquals(sessionEnded(new ApiError(0, 'network')), false);
+  assertEquals(sessionEnded(new ApiError(500, 'internal')), false);
+  assertEquals(sessionEnded(new Error('x')), false);
 });

@@ -102,12 +102,25 @@ export interface ToastData {
 }
 
 export function ToastRegion(
-  { toast, low, onClose }: { toast: ToastData | null; low?: boolean; onClose: () => void },
+  { toast, low, onClose, onHold }: {
+    toast: ToastData | null;
+    low?: boolean;
+    onClose: () => void;
+    /** true while a finger, pointer or focus is on the toast: it must not vanish then. */
+    onHold: (holding: boolean) => void;
+  },
 ) {
   return (
     <div class={`toast-region${low ? ' low' : ''}`} aria-live='polite' aria-atomic='true'>
       {toast && (
-        <div class='toast' key={toast.id}>
+        <div
+          class='toast'
+          key={toast.id}
+          onPointerEnter={() => onHold(true)}
+          onPointerLeave={() => onHold(false)}
+          onFocusIn={() => onHold(true)}
+          onFocusOut={() => onHold(false)}
+        >
           <span>{toast.text}</span>
           {toast.undo && (
             <button

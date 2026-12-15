@@ -31,6 +31,15 @@ export function isQuiet(now: Date, s: Settings): boolean {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
 
+/**
+ * What to do with queued instant alerts now: send them, hold them through quiet hours, or (when instant
+ * alerts are off) drop the queue so those jobs reach the next digest instead.
+ */
+export function instantMode(now: Date, s: Settings): 'send' | 'hold' | 'drop' {
+  if (s.instant === false) return 'drop';
+  return isQuiet(now, s) ? 'hold' : 'send';
+}
+
 /** "YYYY-MM-DDTHH:MM" (local) if now is within 30 minutes after a digest time, else null. */
 export function dueDigestSlot(now: Date, s: Settings): string | null {
   const m = toMin(localHM(now, s.timezone));
