@@ -1,4 +1,4 @@
-import type { AppSettings, Company, FeedJob, JobState } from './types.ts';
+import type { AppSettings, Channel, Company, FeedJob, JobState } from './types.ts';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string) {
@@ -42,6 +42,10 @@ export function apiClient(baseUrl: string, initData: string, fetchFn: typeof fet
     addCompany: (url: string, name?: string) => call<Company>('POST', '/companies', { url, name }),
     setCompanyEnabled: (id: number, enabled: boolean) =>
       call<{ ok: true }>('PATCH', `/companies/${id}`, { enabled }),
+    channels: () => call<Channel[]>('GET', '/channels'),
+    addChannel: (input: string) => call<Channel>('POST', '/channels', { input }),
+    setChannelEnabled: (id: number, enabled: boolean) =>
+      call<{ ok: true }>('PATCH', `/channels/${id}`, { enabled }),
   };
 }
 

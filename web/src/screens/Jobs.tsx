@@ -9,7 +9,7 @@ import {
   isDefault,
   triage,
 } from '../lib/feed.ts';
-import { type FeedJob, type JobState, SOURCE_LABEL } from '../lib/types.ts';
+import { type FeedJob, type JobState, sourceLabel } from '../lib/types.ts';
 import { EmptyState, Icon } from '../ui.tsx';
 
 type ListTab = 'new' | 'saved' | 'applied';
@@ -30,7 +30,7 @@ interface Props {
 }
 
 const sourceText = (j: FeedJob) =>
-  [...new Set(j.sources.map((s) => (SOURCE_LABEL[s.source] ?? s.source).toLowerCase()))].join(', ');
+  [...new Set(j.sources.map((s) => sourceLabel(s.source).toLowerCase()))].join(', ');
 
 const EMPTY: Record<ListTab, [string, string]> = {
   new: ['you are all caught up', 'new jobs arrive every hour, strong matches come to telegram right away'],

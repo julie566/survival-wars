@@ -10,6 +10,7 @@ import {
   triage,
 } from './feed.ts';
 import { job, mockupJobs } from './fixtures.ts';
+import { sourceLabel } from './types.ts';
 
 Deno.test('triage sorts jobs into tabs and sections', () => {
   const strong = job({ location_class: 'eligible', strong: true });
@@ -32,6 +33,10 @@ Deno.test('source groups', () => {
   assertEquals(sourceGroup(job()), 'job boards');
   assertEquals(sourceGroup(job({ sources: [{ source: 'lever', listing_url: 'x' }] })), 'companies');
   assertEquals(sourceGroup(job({ sources: [{ source: 'telegram', listing_url: 'x' }] })), 'telegram');
+  assertEquals(
+    sourceGroup(job({ sources: [{ source: 'tg:ux_jobs', listing_url: 'https://t.me/ux_jobs/657' }] })),
+    'telegram',
+  );
 });
 
 Deno.test('filter counts match the mockup', () => {
@@ -74,4 +79,10 @@ Deno.test('applied date text', () => {
   assertEquals(appliedText('2026-12-14T08:00:00Z', now), 'applied yesterday');
   assertEquals(appliedText('2026-12-10T08:00:00Z', now), 'applied 5 days ago');
   assertEquals(appliedText(null, now), 'applied');
+});
+
+Deno.test('channel sources are labelled t.me/<name>', () => {
+  assertEquals(sourceLabel('tg:ux_jobs'), 't.me/ux_jobs');
+  assertEquals(sourceLabel('remoteok'), 'Remote OK');
+  assertEquals(sourceLabel('newthing'), 'newthing');
 });

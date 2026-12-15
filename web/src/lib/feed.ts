@@ -27,7 +27,7 @@ export type SourceGroup = 'job boards' | 'companies' | 'telegram';
 export function sourceGroup(j: FeedJob): SourceGroup {
   const s = j.sources.map((x) => x.source);
   if (s.some((x) => ATS_SOURCES.has(x))) return 'companies';
-  if (s.includes('telegram')) return 'telegram';
+  if (s.some((x) => x === 'telegram' || x.startsWith('tg:'))) return 'telegram';
   return 'job boards';
 }
 

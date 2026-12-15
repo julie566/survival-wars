@@ -49,3 +49,18 @@ export const SOURCE_LABEL: Record<string, string> = {
   ashby: 'Ashby',
   telegram: 'Telegram',
 };
+
+/** Display name of a source: `tg:<name>` → `t.me/<name>`, the same rule as the server. */
+export function sourceLabel(code: string): string {
+  if (code.startsWith('tg:')) return `t.me/${code.slice(3)}`;
+  return SOURCE_LABEL[code] ?? code;
+}
+
+export interface Channel {
+  id: number;
+  username: string;
+  note: string;
+  enabled: boolean;
+  last_checked_at: string | null;
+  last_status: string | null;
+}

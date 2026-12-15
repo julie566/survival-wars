@@ -27,6 +27,7 @@ export function Settings({ settings: s, patch, open }: Props) {
       to: 'excluded',
     },
     { label: 'companies', sub: 'career pages checked directly', value: '', to: 'companies' },
+    { label: 'telegram channels', sub: 'public channels, read once an hour', value: '', to: 'channels' },
   ];
 
   return (
@@ -75,13 +76,6 @@ export function Settings({ settings: s, patch, open }: Props) {
             </span>
           </button>
         ))}
-        <div class='group-row' aria-disabled='true'>
-          <span class='label'>
-            <span class='name'>telegram channels</span>
-            <span class='sub'>coming in the next stage</span>
-          </span>
-          <span class='value'>soon</span>
-        </div>
       </div>
     </main>
   );

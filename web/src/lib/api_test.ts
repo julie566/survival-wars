@@ -51,3 +51,16 @@ Deno.test('only a 401 means the Telegram session has ended', () => {
   assertEquals(sessionEnded(new ApiError(500, 'internal')), false);
   assertEquals(sessionEnded(new Error('x')), false);
 });
+
+Deno.test('channels: list, add by link, switch on and off', async () => {
+  const { f, seen } = fakeFetch(200, { ok: true });
+  const api = apiClient('https://x/api', 'd', f);
+  await api.channels();
+  await api.addChannel('@ux_jobs');
+  await api.setChannelEnabled(3, false);
+  assertEquals(seen.map((s) => [s.init.method, s.url, s.init.body ?? null]), [
+    ['GET', 'https://x/api/channels', null],
+    ['POST', 'https://x/api/channels', '{"input":"@ux_jobs"}'],
+    ['PATCH', 'https://x/api/channels/3', '{"enabled":false}'],
+  ]);
+});

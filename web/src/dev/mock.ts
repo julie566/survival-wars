@@ -1,7 +1,7 @@
 // Development only: fake API with sample data so screens can be checked in a plain browser.
 // Never part of a production build (guarded by import.meta.env.DEV in app.tsx).
-import type { Api } from '../lib/api.ts';
-import type { AppSettings, Company, FeedJob } from '../lib/types.ts';
+import { type Api, ApiError } from '../lib/api.ts';
+import type { AppSettings, Channel, Company, FeedJob } from '../lib/types.ts';
 
 export function mockApi(): Api {
   const ago = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
@@ -70,6 +70,33 @@ export function mockApi(): Api {
     last_status: 'ok',
   }));
 
+  const CHANNELS: Channel[] = [
+    {
+      id: 1,
+      username: 'designhunters',
+      note: 'russian, design jobs mixed with articles',
+      enabled: false,
+      last_checked_at: null,
+      last_status: null,
+    },
+    {
+      id: 2,
+      username: 'remoteit',
+      note: 'it roles, mostly developers',
+      enabled: true,
+      last_checked_at: ago(0.5),
+      last_status: 'http_404',
+    },
+    {
+      id: 3,
+      username: 'ux_jobs',
+      note: 'english, tidy design posts, many in portugal',
+      enabled: true,
+      last_checked_at: ago(0.3),
+      last_status: 'ok',
+    },
+  ];
+
   const wait = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 150));
 
   return {
@@ -89,5 +116,25 @@ export function mockApi(): Api {
         last_status: null,
       }),
     setCompanyEnabled: () => wait({ ok: true as const }),
+    channels: () => wait(CHANNELS.map((c) => ({ ...c }))),
+    addChannel: (input) => {
+      const name = input.trim().replace(/^@/, '').replace(/^(https?:\/\/)?t\.me\/(s\/)?/, '').split('/')[0];
+      if (!/^[a-z][a-z0-9_]{4,31}$/i.test(name)) {
+        return Promise.reject(new ApiError(400, 'unknown_channel_link'));
+      }
+      if (CHANNELS.some((c) => c.username === name)) {
+        return Promise.reject(new ApiError(409, 'already_added'));
+      }
+      if (name.startsWith('private')) return Promise.reject(new ApiError(422, 'channel_not_public'));
+      return wait({
+        id: 99,
+        username: name.toLowerCase(),
+        note: '',
+        enabled: true,
+        last_checked_at: null,
+        last_status: null,
+      });
+    },
+    setChannelEnabled: () => wait({ ok: true as const }),
   };
 }

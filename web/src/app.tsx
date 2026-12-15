@@ -5,6 +5,7 @@ import { EMPTY_FILTERS, type Filters } from './lib/feed.ts';
 import { haptic, initData, openLink, showBackButton } from './lib/telegram.ts';
 import type { AppSettings, FeedJob, JobState } from './lib/types.ts';
 import { mockApi } from './dev/mock.ts';
+import { Channels } from './screens/Channels.tsx';
 import { Companies } from './screens/Companies.tsx';
 import { FiltersSheet } from './screens/Filters.tsx';
 import { Jobs } from './screens/Jobs.tsx';
@@ -21,7 +22,7 @@ const DEMO: boolean = (import.meta as unknown as { env: { DEV: boolean } }).env.
 const TOAST_MS = 5000;
 const RELOAD_AFTER_MS = 60_000;
 
-export type Sub = 'companies' | 'roles' | 'excluded' | null;
+export type Sub = 'companies' | 'channels' | 'roles' | 'excluded' | null;
 
 const DONE_TEXT: Record<string, string> = {
   saved: 'saved for later',
@@ -226,6 +227,7 @@ export function App() {
 
   let screen;
   if (sub === 'companies') screen = <Companies api={api} onBack={goBack} say={say} now={now} />;
+  else if (sub === 'channels') screen = <Channels api={api} onBack={goBack} say={say} now={now} />;
   else if (sub === 'roles' && settings) {
     screen = (
       <ListEditor
