@@ -131,14 +131,22 @@ Applied after normalization, in order. Every rejected job is stored with a reaso
 
 ## Mini App (stage 2)
 
-- Show mockups of the feed and link builder first (light and dark, inside a Telegram frame), get Yuliya's approval, then build.
+- Show mockups of the feed and link builder first, inside a Telegram frame, get Yuliya's approval, then build.
 - Feed: dense list, filters (role, location class, source, priority, state), Save / Hide / Applied.
 - Settings: companies list (add/remove/enable), filter keywords, channels.
 - Link builder:
   - LinkedIn: `https://www.linkedin.com/jobs/search/?keywords=<boolean>&f_WT=2&f_TPR=<r3600|r86400|r604800>&sortBy=DD`
   - Google: `https://www.google.com/search?q=(site:jobs.ashbyhq.com OR site:boards.greenhouse.io OR site:jobs.lever.co) "<role>" remote&tbs=<qdr:h|qdr:d|qdr:w>`
   - Boolean query built from her role keywords; period selector; opens via Telegram `openLink`. No server request.
-- Respects Telegram theme params (light/dark) and safe-area insets.
+- Product name: Survival Wars. Mockups: the "Survival Wars Mini App mockups" canvas (jobs, filters, search links).
+- Dark theme only, whatever Telegram's theme is: set Telegram header and background colors to the app background (#0e1014). Respects safe-area insets.
+- Copy: all interface text lowercase, no dot separators, no ALL CAPS. Job titles and company names keep the source's case. Operators in the LinkedIn/Google query (OR, NOT) stay uppercase because the search engines need them.
+- Accessibility: WCAG 2.1 AA (text 4.5:1, control boundaries 3:1), touch targets 44 px minimum and 52-56 px for main actions, pill-shaped buttons, visible focus ring, labels on icon-only buttons, status never shown by color alone. Font: the one from Yuliya's website (Inter until she shares it).
+- ADHD-friendly: one primary action per card, short plain copy, every destructive action gets an undo toast (aria-live), empty states say what happens next.
+- Feed logic (inbox pattern): tabs new / saved / applied. Save, hide and applied move a job out of new at once, with undo. A strong match card's main action is "open job"; when she comes back the card asks "did you apply?" (yes, applied / not yet). Unclear-location jobs sit under "check location" with no per-row warning chip. Saved rows offer "applied" and remove; applied rows show the date.
+- Filters: bottom sheet, groups location (works from georgia, needs checking), source, role, plus "only strong matches". Nothing picked in a group means any. The button shows the real result count and turns into "no matches, loosen filters" at zero; reset is disabled when nothing is set. No badge on the filter button when only defaults apply.
+- Search links: choose linkedin or google first, then roles (taken from settings, toggled here for this search only), then period; the preview shows the exact query; open and copy (with a "link copied" toast). The open button is hidden when no role is picked.
+- Floating pill navigation (jobs, links, settings); scroll content gets bottom padding so the last row clears it. Telegram's BackButton closes the filters sheet.
 
 ## Stages and how to verify
 
