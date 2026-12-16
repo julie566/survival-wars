@@ -89,5 +89,5 @@ setup, secrets and checks are in [docs/setup.md](docs/setup.md). filters live in
 ---
 
 <p align="center">
-  designed and built by <a href="https://www.linkedin.com/in/yuliya-s-uxui">yuliya s</a>, product designer in tbilisi
+  designed and built by <a href="https://github.com/julie566">Yuliya S</a>
 </p>
