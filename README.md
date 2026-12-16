@@ -17,10 +17,6 @@
 
 ---
 
-## why
-
-"remote" often means "remote, if you live in the us", one job shows up on five sites, and good roles close in a day
-
 ## what it does
 
 - **collects** jobs from 5 job boards, 55 company career pages and 11 telegram channels
