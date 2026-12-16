@@ -33,7 +33,7 @@ const sourceText = (j: FeedJob) =>
   [...new Set(j.sources.map((s) => sourceLabel(s.source).toLowerCase()))].join(', ');
 
 const EMPTY: Record<ListTab, [string, string]> = {
-  new: ['you are all caught up', 'new jobs arrive every hour, strong matches come to telegram right away'],
+  new: ['you are all caught up', 'new jobs arrive every hour and come to telegram right away'],
   saved: ['nothing saved yet', 'tap the bookmark on a job to keep it here'],
   applied: ['no applications yet', 'after you open a job we ask if you applied'],
 };
@@ -253,7 +253,7 @@ export function Jobs(p: Props) {
                   <h2>check location</h2>
                   <span class='count-pill'>{check.length}</span>
                 </div>
-                <p class='list-note'>no alerts for these, the posting does not say where they hire</p>
+                <p class='list-note'>the posting does not say where they hire, check before you apply</p>
                 {rows(check, 'new')}
               </>
             )}

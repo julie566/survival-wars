@@ -39,9 +39,11 @@ export function Settings({ settings: s, patch, open }: Props) {
       <div class='card group'>
         <div class='group-row'>
           <div class='label'>
-            <span class='name' id='sw-instant'>strong matches right away</span>
+            <span class='name' id='sw-instant'>new jobs right away</span>
             <span class='sub'>
-              {s.instant ? `quiet from ${s.quietStart} to ${s.quietEnd}` : 'they wait for the digest'}
+              {s.instant
+                ? `quiet from ${s.quietStart} to ${s.quietEnd}, the night's jobs come as one list`
+                : 'only in the app'}
             </span>
           </div>
           <Switch checked={s.instant} labelledBy='sw-instant' onChange={(instant) => patch({ instant })} />
@@ -53,13 +55,15 @@ export function Settings({ settings: s, patch, open }: Props) {
           </div>
           <Switch checked={s.paused} labelledBy='sw-pause' onChange={(paused) => patch({ paused })} />
         </div>
-        <div class='group-row'>
-          <div class='label'>
-            <span class='name'>digest</span>
-            <span class='sub'>everything else, twice a day</span>
+        {s.digestTimes.length > 0 && (
+          <div class='group-row'>
+            <div class='label'>
+              <span class='name'>digest</span>
+              <span class='sub'>older jobs, on a schedule</span>
+            </div>
+            <span class='value'>{s.digestTimes.join(' and ')}</span>
           </div>
-          <span class='value'>{s.digestTimes.join(' and ')}</span>
-        </div>
+        )}
       </div>
 
       <h2 class='section-title'>what to look for</h2>

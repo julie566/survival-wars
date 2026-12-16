@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { errorText } from './auth.ts';
-import { digestMarkup, formatDigest, formatJob, type JobForMessage, tg } from './telegram.ts';
+import { digestMarkup, formatDigest, formatJob, type JobForMessage, shouldBundle, tg } from './telegram.ts';
 import type { Settings } from './types.ts';
 
 const chatId = () => {
@@ -31,12 +31,34 @@ export async function sendDigest(db: SupabaseClient, s: Settings, now: Date): Pr
   return jobs.length;
 }
 
-/** Sends queued instant notifications. Returns how many were sent. */
-export async function sendPendingInstant(db: SupabaseClient, now: Date, limit = 20): Promise<number> {
+/**
+ * Sends queued instant notifications: one message per job, or one list when more than a few are waiting
+ * (the night's catch at the end of quiet hours, or a burst from a new source). Returns how many were sent.
+ */
+export async function sendPendingInstant(
+  db: SupabaseClient,
+  s: Settings,
+  now: Date,
+  limit = 50,
+): Promise<number> {
   const { data, error } = await db.rpc('pending_instant', { p_limit: limit });
   if (error) throw error;
+  const jobs = (data ?? []) as JobForMessage[];
+  if (shouldBundle(jobs.length)) {
+    await tg('sendMessage', {
+      chat_id: chatId(),
+      text: formatDigest(jobs, now, jobs.length),
+      parse_mode: 'HTML',
+      reply_markup: digestMarkup(s.miniAppUrl),
+      link_preview_options: { is_disabled: true },
+    });
+    const { error: upErr } = await db.from('notifications').update({ sent_at: now.toISOString() })
+      .in('job_id', jobs.map((j) => j.id));
+    if (upErr) throw upErr;
+    return jobs.length;
+  }
   let sent = 0;
-  for (const job of (data ?? []) as JobForMessage[]) {
+  for (const job of jobs) {
     const m = formatJob(job, now);
     try {
       await tg('sendMessage', {

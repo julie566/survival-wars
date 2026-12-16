@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ],
   strongThreshold: 2,
   timezone: 'Asia/Tbilisi',
-  digestTimes: ['10:00', '18:00'],
+  digestTimes: [],
   quietStart: '23:00',
   quietEnd: '09:00',
   paused: false,

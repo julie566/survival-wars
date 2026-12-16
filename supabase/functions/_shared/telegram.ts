@@ -7,6 +7,8 @@ export interface JobForMessage {
   location: string;
   published_at: string;
   sources: { source: SourceCode; listing_url: string }[];
+  strong?: boolean;
+  location_class?: string;
 }
 
 export function escapeHtml(s: string): string {
@@ -31,13 +33,14 @@ const sourceLinks = (j: JobForMessage) =>
 
 export function formatJob(j: JobForMessage, now: Date): { text: string; reply_markup: unknown } {
   const url = j.sources[0]?.listing_url ?? '';
-  // Instant alerts are only sent for strong matches.
+  // Every fresh job that passes the filters is sent: the posting time leads, like a feed.
+  const place = j.location_class === 'unclear' ? 'check location' : j.location || 'location not set';
   const text = [
-    'strong match, looks like your type',
+    `posted ${relativeTime(j.published_at, now)}${j.strong ? ', strong match' : ''}`,
     '',
     `<b>${link(url, j.title)}</b>`,
-    `${escapeHtml(j.company)}, ${escapeHtml(j.location || 'location not set')}`,
-    `published ${relativeTime(j.published_at, now)} via ${sourceLinks(j)}`,
+    `${escapeHtml(j.company)}, ${escapeHtml(place)}`,
+    `via ${sourceLinks(j)}`,
   ].join('\n');
   const actions = [{ text: 'save', callback_data: `save:${j.id}` }, {
     text: 'hide',
@@ -60,12 +63,18 @@ export const digestMarkup = appButton;
 
 export const DIGEST_LIMIT = 15;
 
-export function formatDigest(jobs: JobForMessage[], _now: Date, total: number): string {
+/** Above this many waiting alerts (e.g. the night's catch at 09:00) they go as one list, not a burst. */
+export const BUNDLE_OVER = 3;
+export const shouldBundle = (waiting: number) => waiting > BUNDLE_OVER;
+
+export function formatDigest(jobs: JobForMessage[], now: Date, total: number): string {
   const lines = [`<b>${total} new job${total === 1 ? '' : 's'}, filtered and judged</b>`];
   for (const j of jobs.slice(0, DIGEST_LIMIT)) {
     const first = j.sources[0];
     lines.push(
-      `• ${link(first?.listing_url ?? '', j.title)} at ${escapeHtml(j.company)}, via ${sourceLinks(j)}`,
+      `• ${link(first?.listing_url ?? '', j.title)} at ${escapeHtml(j.company)}, ${
+        relativeTime(j.published_at, now)
+      }, via ${sourceLinks(j)}`,
     );
   }
   if (total > DIGEST_LIMIT) lines.push(`and ${total - DIGEST_LIMIT} more in the app`);

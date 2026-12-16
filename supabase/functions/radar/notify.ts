@@ -24,7 +24,7 @@ export async function handleNotify(req: Request): Promise<Response> {
       const { error } = await db.rpc('drop_pending_instant');
       if (error) throw error;
     }
-    const instant = mode === 'send' ? await sendPendingInstant(db, now) : 0;
+    const instant = mode === 'send' ? await sendPendingInstant(db, s, now) : 0;
 
     let digest: number | null = null;
     const slot = dueDigestSlot(now, s);

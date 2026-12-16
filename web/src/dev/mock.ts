@@ -49,7 +49,7 @@ export function mockApi(): Api {
     searchRoles: ['product designer', 'ux/ui designer', 'senior product designer'],
     instant: true,
     paused: false,
-    digestTimes: ['10:00', '18:00'],
+    digestTimes: [],
     quietStart: '23:00',
     quietEnd: '09:00',
   };

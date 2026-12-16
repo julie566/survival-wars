@@ -5,6 +5,7 @@ import {
   formatJob,
   type JobForMessage,
   relativeTime,
+  shouldBundle,
   tgCall,
 } from './telegram.ts';
 import { dueDigestSlot, instantMode, isQuiet, localHM } from './schedule.ts';
@@ -20,6 +21,8 @@ const job = (o: Partial<JobForMessage> = {}): JobForMessage => ({
   location: 'Worldwide',
   published_at: '2026-12-15T10:00:00Z',
   sources: [{ source: 'greenhouse', listing_url: 'https://boards.greenhouse.io/acme/jobs/1' }],
+  strong: false,
+  location_class: 'eligible',
   ...o,
 });
 
@@ -42,7 +45,7 @@ Deno.test('formatJob names and links every source', () => {
   );
   assert(
     m.text.includes(
-      'published 2 hours ago via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+      '\nvia <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
         '<a href="https://remoteok.com/x?a=1&amp;b=2">Remote OK</a>',
     ),
   );
@@ -62,7 +65,7 @@ Deno.test('formatDigest names and links every source of a job', () => {
     1,
   );
   assert(text.includes(
-    ' at Acme, via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
+    ' at Acme, 2 hours ago, via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>, ' +
       '<a href="https://remoteok.com/x">Remote OK</a>',
   ));
 });
@@ -105,10 +108,10 @@ Deno.test('formatJob exact layout and buttons', () => {
   const m = formatJob(job(), NOW);
   assertEquals(
     m.text,
-    'strong match, looks like your type\n\n' +
+    'posted 2 hours ago\n\n' +
       '<b><a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a></b>\n' +
       'Acme, Worldwide\n' +
-      'published 2 hours ago via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>',
+      'via <a href="https://boards.greenhouse.io/acme/jobs/1">Greenhouse</a>',
   );
   assertEquals(m.reply_markup, {
     inline_keyboard: [
@@ -125,6 +128,35 @@ Deno.test('job messages carry no dot separators', () => {
 
 Deno.test('formatJob without location', () => {
   assert(formatJob(job({ location: '' }), NOW).text.includes('Acme, location not set'));
+});
+
+Deno.test('formatJob marks a strong match next to the time', () => {
+  assert(formatJob(job({ strong: true }), NOW).text.startsWith('posted 2 hours ago, strong match\n\n'));
+});
+
+Deno.test('formatJob asks to check the location when the posting does not say', () => {
+  const text = formatJob(job({ location_class: 'unclear', location: '' }), NOW).text;
+  assert(text.includes('\nAcme, check location\n'), text);
+});
+
+Deno.test('formatJob shows minutes for a fresh posting', () => {
+  assert(formatJob(job({ published_at: '2026-12-15T11:20:00Z' }), NOW).text.startsWith('posted 40 min ago\n'));
+});
+
+Deno.test('more than three waiting alerts go as one list', () => {
+  assertEquals(shouldBundle(1), false);
+  assertEquals(shouldBundle(3), false);
+  assertEquals(shouldBundle(4), true);
+});
+
+Deno.test('formatDigest lines say when each job was posted', () => {
+  const text = formatDigest([job()], NOW, 1);
+  assert(
+    text.includes(
+      '• <a href="https://boards.greenhouse.io/acme/jobs/1">Senior Product Designer</a> at Acme, 2 hours ago, via',
+    ),
+    text,
+  );
 });
 
 Deno.test('relativeTime', () => {
@@ -160,10 +192,16 @@ Deno.test('quiet hours wrap midnight', () => {
 });
 
 Deno.test('digest slot is due within 30 minutes after a digest time', () => {
-  assertEquals(dueDigestSlot(new Date('2026-12-15T06:10:00Z'), DEFAULT_SETTINGS), '2026-12-15T10:00');
-  assertEquals(dueDigestSlot(new Date('2026-12-15T06:45:00Z'), DEFAULT_SETTINGS), null);
-  assertEquals(dueDigestSlot(new Date('2026-12-15T14:00:00Z'), DEFAULT_SETTINGS), '2026-12-15T18:00');
-  assertEquals(dueDigestSlot(new Date('2026-12-15T05:59:00Z'), DEFAULT_SETTINGS), null);
+  const s = { ...DEFAULT_SETTINGS, digestTimes: ['10:00', '18:00'] };
+  assertEquals(dueDigestSlot(new Date('2026-12-15T06:10:00Z'), s), '2026-12-15T10:00');
+  assertEquals(dueDigestSlot(new Date('2026-12-15T06:45:00Z'), s), null);
+  assertEquals(dueDigestSlot(new Date('2026-12-15T14:00:00Z'), s), '2026-12-15T18:00');
+  assertEquals(dueDigestSlot(new Date('2026-12-15T05:59:00Z'), s), null);
+});
+
+Deno.test('no scheduled digests by default: every fresh job is sent as it comes', () => {
+  assertEquals(DEFAULT_SETTINGS.digestTimes, []);
+  assertEquals(dueDigestSlot(new Date('2026-12-15T06:10:00Z'), DEFAULT_SETTINGS), null);
 });
 
 Deno.test('digest slot uses the local date', () => {
