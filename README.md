@@ -72,14 +72,6 @@ flowchart LR
 - **no secrets in the repo:** keys live in supabase secrets and vault
 - **one user:** the bot and app answer one telegram account, every request is signed
 
-## design
-
-- dark only, calm colors, no emoji or mascots
-- wcag aa contrast, 44 px touch targets, labeled icon buttons, visible focus
-- adhd-friendly: one main action per card, plain words, a reason wherever something is held back
-- inter, lowercase, no dot separators, no all caps
-- telegram safe areas and back button
-
 ## stack
 
 | part | tech |
