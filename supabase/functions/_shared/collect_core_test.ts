@@ -20,6 +20,7 @@ function fakeDeps(opts: {
   lastOkAt?: string | null;
   companies?: Company[];
   channels?: { id: number; username: string; last_ok_at: string | null }[];
+  now?: string;
 }) {
   const ingested: Record<string, unknown>[] = [];
   const fetched: string[] = [];
@@ -55,7 +56,7 @@ function fakeDeps(opts: {
       channelRuns.push([id, status]);
       return Promise.resolve();
     },
-    now: () => new Date('2026-12-15T12:00:00Z'),
+    now: () => new Date(opts.now ?? '2026-12-15T12:00:00Z'),
   };
   return { deps, ingested, fetched, sourceRuns, companyRuns, channelRuns };
 }
@@ -323,6 +324,7 @@ Deno.test('a channel post row carries source tg:<name> and the post link', async
   const f = fakeDeps({
     channels: [{ id: 1, username: 'ux_jobs', last_ok_at: null }],
     routes: { [TG('ux_jobs')]: page('ux_jobs') },
+    now: '2026-12-11T12:00:00Z', // the post is from 10 December
   });
   await collectChannels(f.deps);
   const row = f.ingested.find((r) => r.external_id === 'ux_jobs/657');

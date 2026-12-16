@@ -2,6 +2,8 @@ import { containsPhrase, normCompany, textDomains } from './text.ts';
 import type { Evaluation, LocationClass, NormalizedJob, RejectReason, Settings } from './types.ts';
 
 const DAY_MS = 86_400_000;
+/** Jobs posted longer ago than this are stale: they never reach the feed or an alert. */
+export const MAX_AGE_DAYS = 4;
 
 const anyPhrase = (text: string, phrases: string[]) => phrases.some((p) => containsPhrase(text, p));
 
@@ -329,7 +331,7 @@ export function evaluate(job: NormalizedJob, s: Settings, now: Date): Evaluation
   });
 
   const published = Date.parse(job.publishedAt);
-  if (Number.isFinite(published) && now.getTime() - published > 30 * DAY_MS) return reject('stale');
+  if (Number.isFinite(published) && now.getTime() - published > MAX_AGE_DAYS * DAY_MS) return reject('stale');
 
   if (!anyPhrase(job.title, s.roleInclude)) return reject('role');
   if (anyPhrase(job.title, s.roleExclude)) return reject('title_excluded');

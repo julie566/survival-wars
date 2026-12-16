@@ -132,8 +132,13 @@ Deno.test('mobile with B2B signal passes', () => {
   assertEquals(ev({ title: 'Senior Product Designer, Mobile', description: d }).status, 'passed');
 });
 
-Deno.test('older than 30 days is stale', () => {
+Deno.test('posted more than 4 days ago is stale', () => {
   assertEquals(ev({ publishedAt: '2026-11-14T11:00:00Z' }).rejectReason, 'stale');
+  assertEquals(ev({ publishedAt: '2026-12-11T11:00:00Z' }).rejectReason, 'stale');
+});
+
+Deno.test('posted 3 days ago is still fresh enough', () => {
+  assertEquals(ev({ publishedAt: '2026-12-12T13:00:00Z' }).status, 'passed');
 });
 
 Deno.test('blocked company', () => {
