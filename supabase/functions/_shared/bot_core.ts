@@ -22,7 +22,7 @@ export const START_TEXT = [
   'i only send you remote product design roles that are actually open to people based in georgia. ' +
   'no us-only jobs pretending to be remote\u2026',
   '',
-  'good matches show up right away. the rest comes at 10:00 and 18:00 tbilisi time.',
+  'fresh matches show up right away, with when they were posted.',
   '',
   'i go quiet from 23:00 to 09:00. unlike recruiters, i respect sleeping hours \u{1F319}',
   '',

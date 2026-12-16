@@ -28,7 +28,8 @@ remote job boards are loud. half of the "remote" roles quietly mean "remote, if 
 - **filters** by role, by where the company hires (open to georgia, worldwide, emea, europe), and by my own exclusion list. us-only roles that pretend to be remote are dropped
 - **merges duplicates**, so one job posted on three sites shows up once, with all three sources
 - **ranks** jobs higher for the work i'm best at: b2b saas, fintech, dashboards, data-heavy products
-- **notifies** me about strong matches right away, sends everything else as a digest at 10:00 and 18:00 tbilisi time, and stays quiet from 23:00 to 09:00
+- **notifies** me about every fresh match right away, with when it was posted. it stays quiet from 23:00 to 09:00 and sends the night's jobs as one list in the morning
+- **keeps the feed fresh:** jobs posted more than 4 days ago leave the feed, saved and applied ones stay
 - **builds search links** for linkedin and google, so i can check them myself in one tap
 
 <p align="center">
@@ -55,7 +56,7 @@ flowchart LR
   A & B & C --> D[collect<br>on a schedule]
   D --> E[filter, score,<br>merge duplicates]
   E --> F[(postgres)]
-  F --> G[telegram bot<br>alerts and digests]
+  F --> G[telegram bot<br>alerts as jobs appear]
   F --> H[mini app<br>feed and settings]
 ```
 
@@ -92,7 +93,7 @@ i'm a product designer, so the interface got the same care as a product, not a s
 | collectors, bot, api | supabase edge functions, typescript on deno |
 | mini app | preact and vite, hosted on vercel |
 | messaging | telegram bot api with webhooks, telegram mini apps |
-| tests | 177 server tests and 28 app tests, most of them on real saved responses from each source |
+| tests | 185 server tests and 28 app tests, most of them on real saved responses from each source |
 
 ## run your own
 
