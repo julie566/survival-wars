@@ -139,6 +139,13 @@ Deno.test('formatJob asks to check the location when the posting does not say', 
   assert(text.includes('\nAcme, check location\n'), text);
 });
 
+Deno.test('a job without a company name shows only the place, with no stray comma', () => {
+  const text = formatJob(job({ company: '', location_class: 'unclear', location: '' }), NOW).text;
+  assert(text.includes('</a></b>\ncheck location\n'), text);
+  const list = formatDigest([job({ company: '' })], NOW, 1);
+  assert(list.includes('Senior Product Designer</a>, 2 hours ago, via'), list);
+});
+
 Deno.test('formatJob shows minutes for a fresh posting', () => {
   assert(formatJob(job({ published_at: '2026-12-15T11:20:00Z' }), NOW).text.startsWith('posted 40 min ago\n'));
 });

@@ -39,7 +39,7 @@ export function formatJob(j: JobForMessage, now: Date): { text: string; reply_ma
     `posted ${relativeTime(j.published_at, now)}${j.strong ? ', strong match' : ''}`,
     '',
     `<b>${link(url, j.title)}</b>`,
-    `${escapeHtml(j.company)}, ${escapeHtml(place)}`,
+    [j.company, place].filter(Boolean).map(escapeHtml).join(', '),
     `via ${sourceLinks(j)}`,
   ].join('\n');
   const actions = [{ text: 'save', callback_data: `save:${j.id}` }, {
@@ -72,7 +72,7 @@ export function formatDigest(jobs: JobForMessage[], now: Date, total: number): s
   for (const j of jobs.slice(0, DIGEST_LIMIT)) {
     const first = j.sources[0];
     lines.push(
-      `• ${link(first?.listing_url ?? '', j.title)} at ${escapeHtml(j.company)}, ${
+      `• ${link(first?.listing_url ?? '', j.title)}${j.company ? ` at ${escapeHtml(j.company)}` : ''}, ${
         relativeTime(j.published_at, now)
       }, via ${sourceLinks(j)}`,
     );
