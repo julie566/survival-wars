@@ -1,6 +1,4 @@
-# Job Radar — setup and operations
-
-No secret values belong in this file or anywhere in the repository.
+# Job Radar 
 
 ## Where the secrets live
 
